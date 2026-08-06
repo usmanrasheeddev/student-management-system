@@ -1,0 +1,172 @@
+// Prisma Schema for Student Attendance Management System (SAMS)
+// Production-ready normalized database schema adhering to SRS specifications.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LEAVE
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(STUDENT)
+  status       AccountStatus @default(ACTIVE)
+  avatarUrl    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  studentProfile   Student?
+  teacherProfile   Teacher?
+  createdSessions  AttendanceSession[] @relation("CreatedBy")
+  activityLogs     ActivityLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Student {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studentIdCode String   @unique
+  department    String
+  semester      Int
+  phone         String?
+  address       String?
+  parentName    String?
+  parentPhone   String?
+
+  enrollments       Enrollment[]
+  attendanceRecords AttendanceRecord[]
+
+  @@index([studentIdCode])
+  @@index([department])
+}
+
+model Teacher {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacherIdCode String   @unique
+  department    String
+  designation   String
+  phone         String?
+
+  assignedClasses ClassSection[]
+
+  @@index([teacherIdCode])
+  @@index([department])
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  creditHours Int      @default(3)
+  department  String
+  createdAt   DateTime @default(now())
+
+  classes ClassSection[]
+
+  @@index([code])
+}
+
+model ClassSection {
+  id           String   @id @default(cuid())
+  name         String   // e.g. BSCS-6A
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId    String
+  teacher      Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  academicYear String   // e.g. 2025-2026
+  semester     Int      @default(1)
+  createdAt    DateTime @default(now())
+
+  enrollments        Enrollment[]
+  attendanceSessions AttendanceSession[]
+
+  @@index([courseId])
+  @@index([teacherId])
+}
+
+model Enrollment {
+  id             String       @id @default(cuid())
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classSectionId String
+  classSection   ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
+  enrolledAt     DateTime     @default(now())
+
+  @@unique([studentId, classSectionId])
+  @@index([studentId])
+  @@index([classSectionId])
+}
+
+model AttendanceSession {
+  id             String       @id @default(cuid())
+  classSectionId String
+  classSection   ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
+  date           DateTime
+  topic          String?
+  createdById    String
+  createdBy      User         @relation("CreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime     @default(now())
+
+  records AttendanceRecord[]
+
+  @@index([classSectionId])
+  @@index([date])
+}
+
+model AttendanceRecord {
+  id                  String            @id @default(cuid())
+  attendanceSessionId String
+  session             AttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Cascade)
+  studentId           String
+  student             Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status              AttendanceStatus  @default(PRESENT)
+  remarks             String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@unique([attendanceSessionId, studentId]) // FR-027: Prevent duplicate attendance for same student on same date/session
+  @@index([attendanceSessionId])
+  @@index([studentId])
+  @@index([status])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  details   String?
+  timestamp DateTime @default(now())
+
+  @@index([userId])
+}
