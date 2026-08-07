@@ -56,11 +56,11 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 shadow-xs rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <Shield className="w-6 h-6 text-primary" />
-            <span>User Account Security Management (UR-005, UR-006, FR-021)</span>
+            <span>User Security</span>
           </h1>
           <p className="text-xs text-slate-500">
             Reset user passwords, activate or deactivate user accounts, and inspect role access.
@@ -72,7 +72,7 @@ export default function UsersPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="border border-slate-200 shadow-xs rounded-xl">
         <div className="p-4 flex items-center gap-3">
           <Search className="w-4 h-4 text-slate-400" />
           <input
@@ -80,7 +80,7 @@ export default function UsersPage() {
             placeholder="Search users by name, email, or role..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent text-xs text-slate-900 dark:text-white focus:outline-none"
+            className="w-full bg-transparent text-xs text-slate-900 focus:outline-none"
           />
         </div>
       </Card>
@@ -88,32 +88,32 @@ export default function UsersPage() {
       {isLoading ? (
         <Skeleton className="h-64 rounded-2xl" />
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border border-slate-200 shadow-xs rounded-xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left text-slate-700 dark:text-slate-300">
-              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold border-b border-slate-200 dark:border-slate-700">
+            <table className="w-full text-xs text-left text-slate-700">
+              <thead className="bg-slate-50 text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-slate-200">
                 <tr>
-                  <th className="p-3">User Name</th>
-                  <th className="p-3">Email Address</th>
-                  <th className="p-3">Role</th>
-                  <th className="p-3">Account Status</th>
-                  <th className="p-3">Created Date</th>
-                  <th className="p-3 text-right">Actions</th>
+                  <th className="py-3 px-4">User Name</th>
+                  <th className="py-3 px-4">Email Address</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Account Status</th>
+                  <th className="py-3 px-4">Created Date</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100">
                 {filteredUsers.map((u: any) => (
-                  <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="p-3 font-semibold text-slate-900 dark:text-white">{u.name}</td>
-                    <td className="p-3 font-mono">{u.email}</td>
-                    <td className="p-3"><RoleBadge role={u.role} /></td>
-                    <td className="p-3">
+                  <tr key={u.id} className="hover:bg-blue-50/40 transition-colors">
+                    <td className="py-3 px-4 font-semibold text-slate-900">{u.name}</td>
+                    <td className="py-3 px-4 font-mono">{u.email}</td>
+                    <td className="py-3 px-4"><RoleBadge role={u.role} /></td>
+                    <td className="py-3 px-4">
                       <Badge variant={u.status === 'ACTIVE' ? 'success' : 'danger'}>
                         {u.status}
                       </Badge>
                     </td>
-                    <td className="p-3 text-slate-500">{new Date(u.createdAt).toLocaleDateString()}</td>
-                    <td className="p-3 text-right space-x-2">
+                    <td className="py-3 px-4 text-slate-500">{new Date(u.createdAt).toLocaleDateString()}</td>
+                    <td className="py-3 px-4 text-right space-x-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -155,7 +155,7 @@ export default function UsersPage() {
           setResetMsg(null);
         }}
         title={`Reset Password for ${selectedUser?.name}`}
-        description="UR-005 / FR-021: Provide a new secure password for this account."
+        description="Provide a new secure password for this account."
       >
         {resetMsg && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 text-xs font-semibold mb-4">{resetMsg}</div>}
 
@@ -168,7 +168,7 @@ export default function UsersPage() {
             onChange={(e) => setNewPassword(e.target.value)}
           />
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setSelectedUser(null)}>
               Cancel
             </Button>
@@ -193,3 +193,4 @@ export default function UsersPage() {
     </div>
   );
 }
+

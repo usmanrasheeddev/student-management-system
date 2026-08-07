@@ -12,7 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Modal } from '@/components/ui/modal';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Plus, School, Trash2, RefreshCw, Users, BookOpen } from 'lucide-react';
+import { Plus, School, Trash2, RefreshCw } from 'lucide-react';
 
 export default function ClassesPage() {
   const queryClient = useQueryClient();
@@ -83,7 +83,7 @@ export default function ClassesPage() {
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <School className="w-5 h-5 text-blue-600" />
-            <span>Class & Section Management (UR-003, FR-005)</span>
+            <span>Class Sections</span>
           </h1>
           <p className="text-xs font-semibold text-slate-600">
             Create class sections, assign dedicated faculty members and university courses.
@@ -190,7 +190,7 @@ export default function ClassesPage() {
               Select Course
             </label>
             <select
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               {...register('courseId')}
             >
               <option value="">-- Choose Course --</option>
@@ -206,7 +206,7 @@ export default function ClassesPage() {
               Assign Faculty Teacher
             </label>
             <select
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               {...register('teacherId')}
             >
               <option value="">-- Choose Faculty Teacher --</option>
@@ -233,3 +233,4 @@ export default function ClassesPage() {
     </div>
   );
 }
+

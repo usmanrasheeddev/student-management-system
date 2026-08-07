@@ -82,7 +82,7 @@ export default function AdminStudentsPage() {
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-blue-600" />
-            <span>Student Record Management (UR-002, FR-003)</span>
+            <span>Student Records</span>
           </h1>
           <p className="text-xs font-semibold text-slate-600">
             Register and manage student profiles, roll codes, and parent contact details.
@@ -115,7 +115,7 @@ export default function AdminStudentsPage() {
 
       {/* Compact Students Table */}
       <Card className="overflow-hidden">
-        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-200 bg-slate-50/80">
+        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-200 bg-slate-50">
           <CardTitle className="text-xs font-black text-slate-900">Enrolled Students List</CardTitle>
           <Badge variant="default" className="text-xs font-bold">{filteredStudents.length} Students</Badge>
         </CardHeader>
@@ -128,19 +128,19 @@ export default function AdminStudentsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left text-slate-800">
-                <thead className="bg-slate-100 text-slate-900 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="py-2.5 px-4">Roll Code</th>
-                    <th className="py-2.5 px-4">Student Name & Email</th>
-                    <th className="py-2.5 px-4">Department</th>
-                    <th className="py-2.5 px-4">Semester</th>
-                    <th className="py-2.5 px-4">Parent Details</th>
-                    <th className="py-2.5 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4">Roll Code</th>
+                    <th className="py-3 px-4">Student Name & Email</th>
+                    <th className="py-3 px-4">Department</th>
+                    <th className="py-3 px-4">Semester</th>
+                    <th className="py-3 px-4">Parent Details</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-white text-xs">
                   {filteredStudents.map((s: any) => (
-                    <tr key={s.id} className="hover:bg-blue-50/30 transition-colors">
+                    <tr key={s.id} className="hover:bg-blue-50/40 transition-colors">
                       <td className="py-2.5 px-4 font-mono font-black text-blue-600">{s.studentIdCode}</td>
                       <td className="py-2.5 px-4">
                         <p className="font-extrabold text-slate-900">{s.user?.name}</p>
@@ -221,7 +221,7 @@ export default function AdminStudentsPage() {
               <select
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="Computer Science">Computer Science</option>
                 <option value="Software Engineering">Software Engineering</option>

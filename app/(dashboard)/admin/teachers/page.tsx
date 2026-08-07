@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
 import { Skeleton } from '@/components/ui/skeleton';
-import { UserCheck, Plus, Trash2, Edit2, Search, Mail, Phone, Building } from 'lucide-react';
+import { UserCheck, Plus, Trash2, Search } from 'lucide-react';
 
 export default function AdminTeachersPage() {
   const queryClient = useQueryClient();
@@ -80,7 +80,7 @@ export default function AdminTeachersPage() {
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <UserCheck className="w-5 h-5 text-blue-600" />
-            <span>Faculty Teacher Accounts (UR-001, FR-002)</span>
+            <span>Faculty Teachers</span>
           </h1>
           <p className="text-xs font-semibold text-slate-600">
             Create, manage, and inspect faculty teacher profiles.
@@ -113,7 +113,7 @@ export default function AdminTeachersPage() {
 
       {/* Compact Teachers Table */}
       <Card className="overflow-hidden">
-        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-200 bg-slate-50/80">
+        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-200 bg-slate-50">
           <CardTitle className="text-xs font-black text-slate-900">Registered Faculty Teachers</CardTitle>
           <Badge variant="default" className="text-xs font-bold">{filteredTeachers.length} Total</Badge>
         </CardHeader>
@@ -126,18 +126,18 @@ export default function AdminTeachersPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left text-slate-800">
-                <thead className="bg-slate-100 text-slate-900 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="py-2.5 px-4">Teacher ID</th>
-                    <th className="py-2.5 px-4">Name & Email</th>
-                    <th className="py-2.5 px-4">Department</th>
-                    <th className="py-2.5 px-4">Designation</th>
-                    <th className="py-2.5 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4">Teacher ID</th>
+                    <th className="py-3 px-4">Name & Email</th>
+                    <th className="py-3 px-4">Department</th>
+                    <th className="py-3 px-4">Designation</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-white text-xs">
                   {filteredTeachers.map((t: any) => (
-                    <tr key={t.id} className="hover:bg-blue-50/30 transition-colors">
+                    <tr key={t.id} className="hover:bg-blue-50/40 transition-colors">
                       <td className="py-2.5 px-4 font-mono font-black text-blue-600">{t.teacherIdCode}</td>
                       <td className="py-2.5 px-4">
                         <p className="font-extrabold text-slate-900">{t.user?.name}</p>
@@ -218,7 +218,7 @@ export default function AdminTeachersPage() {
               <select
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="Computer Science">Computer Science</option>
                 <option value="Software Engineering">Software Engineering</option>
@@ -233,7 +233,7 @@ export default function AdminTeachersPage() {
               <select
                 value={formData.designation}
                 onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="Lecturer">Lecturer</option>
                 <option value="Assistant Professor">Assistant Professor</option>

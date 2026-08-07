@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { enrollStudentSchema, EnrollStudentInput } from '@/validation/admin.schema';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Modal } from '@/components/ui/modal';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -77,11 +77,11 @@ export default function EnrollmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 shadow-xs rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <UserPlus className="w-6 h-6 text-primary" />
-            <span>Student Course Enrollment (FR-006)</span>
+            <span>Student Enrollments</span>
           </h1>
           <p className="text-xs text-slate-500">
             Enroll registered students into course class sections.
@@ -102,34 +102,36 @@ export default function EnrollmentsPage() {
       {isLoading ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : enrollments.length === 0 ? (
-        <Card className="p-8 text-center text-xs text-slate-500">No active student enrollments found.</Card>
+        <Card className="p-8 text-center text-xs text-slate-500 border border-slate-200 shadow-xs rounded-xl">
+          No active student enrollments found.
+        </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border border-slate-200 shadow-xs rounded-xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left text-slate-700 dark:text-slate-300">
-              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold border-b border-slate-200 dark:border-slate-700">
+            <table className="w-full text-xs text-left text-slate-700">
+              <thead className="bg-slate-50 text-[11px] uppercase font-bold tracking-wider text-slate-500 border-b border-slate-200">
                 <tr>
-                  <th className="p-3">Student Roll Code</th>
-                  <th className="p-3">Student Name</th>
-                  <th className="p-3">Class Section</th>
-                  <th className="p-3">Course</th>
-                  <th className="p-3">Enrolled On</th>
-                  <th className="p-3 text-right">Actions</th>
+                  <th className="py-3 px-4">Student Roll Code</th>
+                  <th className="py-3 px-4">Student Name</th>
+                  <th className="py-3 px-4">Class Section</th>
+                  <th className="py-3 px-4">Course</th>
+                  <th className="py-3 px-4">Enrolled On</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100">
                 {enrollments.map((en: any) => (
-                  <tr key={en.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="p-3 font-mono font-bold text-primary">{en.student?.studentIdCode}</td>
-                    <td className="p-3 font-semibold text-slate-900 dark:text-white">{en.student?.user?.name}</td>
-                    <td className="p-3"><Badge variant="default">{en.classSection?.name}</Badge></td>
-                    <td className="p-3 font-medium">{en.classSection?.course?.code} - {en.classSection?.course?.name}</td>
-                    <td className="p-3 text-slate-500">{new Date(en.enrolledAt).toLocaleDateString()}</td>
-                    <td className="p-3 text-right">
+                  <tr key={en.id} className="hover:bg-blue-50/40 transition-colors">
+                    <td className="py-3 px-4 font-mono font-bold text-primary">{en.student?.studentIdCode}</td>
+                    <td className="py-3 px-4 font-semibold text-slate-900">{en.student?.user?.name}</td>
+                    <td className="py-3 px-4"><Badge variant="default">{en.classSection?.name}</Badge></td>
+                    <td className="py-3 px-4 font-medium">{en.classSection?.course?.code} - {en.classSection?.course?.name}</td>
+                    <td className="py-3 px-4 text-slate-500">{new Date(en.enrolledAt).toLocaleDateString()}</td>
+                    <td className="py-3 px-4 text-right">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
                         onClick={() => {
                           if (confirm(`Remove enrollment?`)) deleteMutation.mutate(en.id);
                         }}
@@ -154,11 +156,11 @@ export default function EnrollmentsPage() {
         {errorMsg && <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold mb-4">{errorMsg}</div>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
               Select Student
             </label>
             <select
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               {...register('studentId')}
             >
               <option value="">-- Choose Student --</option>
@@ -170,11 +172,11 @@ export default function EnrollmentsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
               Select Class Section
             </label>
             <select
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               {...register('classSectionId')}
             >
               <option value="">-- Choose Class Section --</option>
@@ -185,7 +187,7 @@ export default function EnrollmentsPage() {
             {errors.classSectionId?.message && <p className="text-xs text-red-500">{errors.classSectionId.message}</p>}
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button type="submit" variant="primary" size="sm" isLoading={enrollMutation.isPending}>Enroll Student</Button>
           </div>
@@ -194,3 +196,4 @@ export default function EnrollmentsPage() {
     </div>
   );
 }
+
