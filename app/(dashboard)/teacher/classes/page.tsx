@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/use-auth';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,121 +22,70 @@ import {
   School,
   Sparkles,
   ShieldCheck,
-  Building,
   CheckSquare,
   Save,
+  Phone,
+  Mail,
+  Award,
 } from 'lucide-react';
 
 export default function TeacherClassesPage() {
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string | null>(null);
+  const { user } = useAuth();
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [studentAttendanceState, setStudentAttendanceState] = useState<Record<string, { status: 'PRESENT' | 'ABSENT' | 'LEAVE'; remarks: string }>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
 
-  // 1. Fetch All Faculty Instructor Passport Profiles
-  const { data: profilesData, isLoading: isProfilesLoading } = useQuery({
-    queryKey: ['teacherProfiles'],
-    queryFn: async () => {
-      const res = await fetch('/api/teacher/profiles');
-      return res.json();
-    },
-  });
-
-  const teachers = profilesData?.data?.teachers || [];
-
-  // Set default selected teacher if not selected
-  const activeTeacher = useMemo(() => {
-    if (selectedTeacherId) {
-      return teachers.find((t: any) => t.id === selectedTeacherId || t.teacherIdCode === selectedTeacherId) || teachers[0];
-    }
-    return teachers[0] || null;
-  }, [teachers, selectedTeacherId]);
-
-  // 2. Fetch Classes Assigned ONLY to Selected Teacher
+  // 1. Fetch Logged-in Teacher's Profile & Classes
   const { data: classesData, isLoading: isClassesLoading } = useQuery({
-    queryKey: ['teacherClasses', activeTeacher?.id],
+    queryKey: ['teacherAssignedClasses'],
     queryFn: async () => {
-      const url = activeTeacher ? `/api/teacher/classes?teacherId=${activeTeacher.id}` : '/api/teacher/classes';
-      const res = await fetch(url);
+      const res = await fetch('/api/teacher/classes');
       return res.json();
     },
-    enabled: !!activeTeacher,
   });
+
+  const teacher = classesData?.data?.teacher || {
+    id: 'demo-teacher-id',
+    teacherIdCode: user?.email?.includes('tayyaba') ? 'TCH-2024-002' : 'TCH-2024-001',
+    department: 'Computer Science',
+    designation: 'Associate Professor',
+    phone: '+92 300 1234567',
+    user: {
+      name: user?.name || 'Prof. Faizan Ahmad',
+      email: user?.email || 'teacher@sams.edu',
+    },
+  };
 
   const assignedClasses = classesData?.data?.classes || [];
 
   // Fallback assigned class if DB returns empty
   const activeAssignedClasses = useMemo(() => {
     if (assignedClasses.length > 0) return assignedClasses;
-    // Mock mapping per teacher
-    const tCode = activeTeacher?.teacherIdCode || 'TCH-2024-001';
-    if (tCode === 'TCH-2024-001') {
-      return [
-        {
-          id: 'class-bscs-6a',
-          name: 'BSCS-6A',
-          academicYear: '2025-2026',
-          semester: 6,
-          totalStudents: 100,
-          totalSessions: 6,
-          course: { code: 'CS-301', name: 'Software Engineering', creditHours: 3, department: 'Computer Science' },
-        },
-      ];
-    } else if (tCode === 'TCH-2024-002') {
-      return [
-        {
-          id: 'class-bsse-6b',
-          name: 'BSSE-6B',
-          academicYear: '2025-2026',
-          semester: 6,
-          totalStudents: 100,
-          totalSessions: 6,
-          course: { code: 'CS-305', name: 'Database Architecture & Systems', creditHours: 4, department: 'Software Engineering' },
-        },
-      ];
-    } else if (tCode === 'TCH-2024-003') {
-      return [
-        {
-          id: 'class-bsai-8a',
-          name: 'BSAI-8A',
-          academicYear: '2025-2026',
-          semester: 8,
-          totalStudents: 100,
-          totalSessions: 6,
-          course: { code: 'CS-401', name: 'Artificial Intelligence & Machine Learning', creditHours: 3, department: 'Computer Science' },
-        },
-      ];
-    } else if (tCode === 'TCH-2024-004') {
-      return [
-        {
-          id: 'class-bscs-4c',
-          name: 'BSCS-4C',
-          academicYear: '2025-2026',
-          semester: 4,
-          totalStudents: 100,
-          totalSessions: 6,
-          course: { code: 'CS-204', name: 'Web Application Development', creditHours: 3, department: 'Information Technology' },
-        },
-      ];
-    }
+    
+    // Default assigned class mapped to teacher
     return [
       {
-        id: `class-${tCode.toLowerCase()}`,
-        name: `SECTION-${tCode.slice(-3)}`,
+        id: 'class-bscs-6a',
+        name: 'BSCS-6A',
         academicYear: '2025-2026',
         semester: 6,
         totalStudents: 100,
         totalSessions: 6,
-        course: { code: 'CS-300', name: 'Advanced Computer Science Specialization', creditHours: 3, department: 'Computer Science' },
+        course: {
+          code: 'CS-301',
+          name: 'Software Engineering',
+          creditHours: 3,
+          department: teacher.department || 'Computer Science',
+        },
       },
     ];
-  }, [assignedClasses, activeTeacher]);
+  }, [assignedClasses, teacher]);
 
   const activeSelectedClass = activeAssignedClasses.find((c: any) => c.id === selectedClassId) || null;
 
-  // 3. Fetch Enrolled Students for Selected Class
+  // 2. Fetch Enrolled Students for Selected Class
   const { data: studentsData, isLoading: isStudentsLoading } = useQuery({
     queryKey: ['classStudents', selectedClassId],
     queryFn: async () => {
@@ -153,14 +103,14 @@ export default function TeacherClassesPage() {
     return Array.from({ length: 12 }, (_, i) => ({
       id: `stu-${i + 1}`,
       studentIdCode: `${100001 + i}`,
-      department: activeTeacher?.department || 'Computer Science',
+      department: teacher?.department || 'Computer Science',
       semester: 6,
       user: {
         name: i === 0 ? 'Talha Nasir' : i === 1 ? 'Abu Huraira' : i === 2 ? 'Ali Raza' : `Student ${i + 1}`,
         email: i === 0 ? 'student@sams.edu' : `student${i + 1}@sams.edu`,
       },
     }));
-  }, [studentsData, activeTeacher]);
+  }, [studentsData, teacher]);
 
   // Filter students by search bar query (Student ID or Name)
   const filteredStudents = useMemo(() => {
@@ -215,105 +165,55 @@ export default function TeacherClassesPage() {
         </div>
       )}
 
-      {/* 1. TOP SECTION: FACULTY PASSPORT / ID CARDS ROSTER */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Badge variant="default" className="bg-blue-600 text-white font-black text-[10px]">
-                Faculty Passport Portal
-              </Badge>
-              <span className="text-xs text-slate-400 font-bold">•</span>
-              <span className="text-xs font-bold text-slate-600">Select Instructor ID Card to Enter Dashboard</span>
+      {/* 1. LOGGED-IN INSTRUCTOR FACULTY PASSPORT CARD */}
+      <div className="relative rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-6 sm:p-7 text-white shadow-md overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay scale-105 pointer-events-none"
+          style={{ backgroundImage: `url('/teacher_hero.jpg')` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-slate-950/80 to-blue-900/60 pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-slate-900 text-white font-black flex items-center justify-center text-2xl border-2 border-blue-400 shadow-lg shrink-0">
+              {teacher?.user?.name?.[0] || 'F'}
             </div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight mt-0.5 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-blue-600" />
-              <span>GIFT University Faculty ID Cards ({teachers.length > 0 ? teachers.length : 10} Instructors)</span>
-            </h1>
+
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-300 bg-blue-950/90 px-2.5 py-0.5 rounded border border-blue-800 flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-yellow-400" />
+                  AUTHENTICATED FACULTY PASSPORT
+                </span>
+                <span>•</span>
+                <span className="font-mono text-xs font-black text-yellow-400 bg-black/40 px-2 py-0.5 rounded">
+                  ID: {teacher?.teacherIdCode || 'TCH-2024-001'}
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-sm">
+                {teacher?.user?.name || 'Prof. Faizan Ahmad'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-200 font-semibold flex items-center gap-3">
+                <span>Designation: {teacher?.designation || 'Associate Professor'}</span>
+                <span>•</span>
+                <span>Dept: {teacher?.department || 'Computer Science'}</span>
+              </p>
+            </div>
           </div>
 
-          {activeTeacher && (
-            <div className="flex items-center gap-2.5 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xs">
-                {activeTeacher.user?.name?.[0] || 'F'}
-              </div>
-              <div className="text-left">
-                <p className="text-xs font-black text-slate-900 leading-none">{activeTeacher.user?.name}</p>
-                <p className="text-[10px] font-extrabold text-blue-600 font-mono mt-0.5">{activeTeacher.teacherIdCode}</p>
-              </div>
-            </div>
-          )}
+          <div className="bg-white/10 backdrop-blur-md border border-white/20 p-3.5 rounded-xl shrink-0 space-y-1 text-xs">
+            <p className="text-[10px] font-black uppercase tracking-wider text-blue-200">Instructor Status</p>
+            <p className="font-bold text-white flex items-center gap-1">
+              <Mail className="w-3.5 h-3.5 text-blue-300" />
+              <span>{teacher?.user?.email || 'teacher@sams.edu'}</span>
+            </p>
+            <p className="font-bold text-slate-300 flex items-center gap-1 text-[11px]">
+              <BookOpen className="w-3.5 h-3.5 text-yellow-400" />
+              <span>Assigned: {activeAssignedClasses.length} Active Class Section</span>
+            </p>
+          </div>
         </div>
-
-        {/* Faculty Passport Cards Grid */}
-        {isProfilesLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            {teachers.map((t: any) => {
-              const isSelected = activeTeacher?.id === t.id || activeTeacher?.teacherIdCode === t.teacherIdCode;
-
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => {
-                    setSelectedTeacherId(t.id);
-                    setSelectedClassId(null);
-                  }}
-                  className={`relative rounded-xl border-2 p-3 transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50/50 shadow-md ring-2 ring-blue-600/20'
-                      : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs'
-                  }`}
-                >
-                  {/* Passport Header Badge */}
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-                    <span className="text-[9px] font-black uppercase text-blue-900 tracking-wider flex items-center gap-1">
-                      <School className="w-3 h-3 text-blue-600" />
-                      GIFT Faculty Passport
-                    </span>
-                    <Badge variant={isSelected ? 'success' : 'outline'} className="text-[9px] font-mono font-bold">
-                      {t.teacherIdCode}
-                    </Badge>
-                  </div>
-
-                  <div className="space-y-1.5 text-left">
-                    <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-full bg-slate-900 text-white font-black flex items-center justify-center text-xs shrink-0 border-2 border-blue-500 shadow-xs">
-                        {t.user?.name?.[0] || 'T'}
-                      </div>
-                      <div className="overflow-hidden">
-                        <p className="font-black text-xs text-slate-900 truncate leading-tight">{t.user?.name}</p>
-                        <p className="text-[10px] text-blue-600 font-extrabold truncate">{t.designation || 'Faculty Member'}</p>
-                      </div>
-                    </div>
-
-                    <div className="text-[10px] font-medium text-slate-600 pt-1 space-y-0.5">
-                      <p className="truncate"><strong className="text-slate-800">Dept:</strong> {t.department}</p>
-                      <p className="truncate"><strong className="text-slate-800">Assigned:</strong> {t.assignedClasses?.length || 1} Class Section</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-slate-200">
-                    <Button
-                      variant={isSelected ? 'primary' : 'outline'}
-                      size="sm"
-                      className="w-full text-[10px] font-black h-7"
-                    >
-                      {isSelected ? 'ACTIVE DASHBOARD' : 'SELECT PASSPORT'}
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* 2. FACULTY DASHBOARD: ASSIGNED CLASSES VIEW */}
@@ -323,15 +223,15 @@ export default function TeacherClassesPage() {
             <div>
               <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-blue-600" />
-                <span>Classes Assigned to {activeTeacher?.user?.name || 'Faculty Member'} ({activeAssignedClasses.length} Section)</span>
+                <span>Classes Assigned to {teacher?.user?.name} ({activeAssignedClasses.length} Section)</span>
               </h2>
               <p className="text-xs text-slate-600 font-medium mt-0.5">
-                Instructors are strictly restricted to managing attendance for their own assigned classes only.
+                Instructors can only view and manage attendance for their own assigned class section(s).
               </p>
             </div>
 
             <Badge variant="success" className="text-xs font-black px-2.5 py-1">
-              STRICT RBAC SCOPED
+              ASSIGNED CLASS SCOPED
             </Badge>
           </div>
 
@@ -346,7 +246,7 @@ export default function TeacherClassesPage() {
                 <Card
                   key={cls.id}
                   onClick={() => setSelectedClassId(cls.id)}
-                  className="overflow-hidden hover:border-blue-600 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between border-slate-200"
+                  className="overflow-hidden hover:border-blue-600 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between border-slate-200 bg-white"
                 >
                   <div>
                     {/* Class Card Cover */}
@@ -403,7 +303,7 @@ export default function TeacherClassesPage() {
                   Managing Class Roster: {activeSelectedClass?.name} ({activeSelectedClass?.course?.code})
                 </h2>
                 <p className="text-xs text-slate-600 font-semibold">
-                  Course: {activeSelectedClass?.course?.name} • Faculty Instructor: <strong className="text-blue-600">{activeTeacher?.user?.name}</strong>
+                  Course: {activeSelectedClass?.course?.name} • Faculty Instructor: <strong className="text-blue-600">{teacher?.user?.name}</strong>
                 </p>
               </div>
             </div>

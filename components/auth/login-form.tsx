@@ -32,7 +32,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
     if (defaultRole) {
       const roleUpper = defaultRole.toUpperCase();
       if (roleUpper === 'ADMIN') fillPreset('admin@sams.edu', 'admin123', true);
-      else if (roleUpper === 'TEACHER') fillPreset('teacher@sams.edu', 'teacher123', true);
+      else if (roleUpper === 'TEACHER') fillPreset('TCH-2024-001', 'teacher123', true);
       else if (roleUpper === 'STUDENT') fillPreset('100001', 'student123', true);
       else if (roleUpper === 'PARENT') fillPreset('parent@sams.edu', 'password123', true);
     }
@@ -66,9 +66,9 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
-          label="Student ID Code or Email Address (Required)"
+          label="Student ID, Teacher ID, or Email Address (Required)"
           type="text"
-          placeholder="e.g. 100001 or student@sams.edu"
+          placeholder="e.g. 100001, TCH-2024-001, or teacher@sams.edu"
           leftIcon={<Mail className="w-4 h-4" />}
           error={errors.email?.message}
           {...register('email')}
@@ -123,10 +123,22 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-yellow-500" />
-            1-Click Instant Demo Login:
+            1-Click Instant Role Login:
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => fillPreset('TCH-2024-001', 'teacher123', true)}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
+          >
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
+              <UserCheck className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
+              <span>Faculty Login</span>
+            </p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">ID: TCH-2024-001</p>
+          </button>
+
           <button
             type="button"
             onClick={() => fillPreset('100001', 'student123', true)}
@@ -134,21 +146,9 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           >
             <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
               <GraduationCap className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
-              <span>Student Portal</span>
+              <span>Student Login</span>
             </p>
             <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">ID: 100001</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fillPreset('teacher@sams.edu', 'teacher123', true)}
-            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
-          >
-            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
-              <UserCheck className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
-              <span>Teacher Portal</span>
-            </p>
-            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">teacher@sams.edu</p>
           </button>
 
           <button
@@ -158,7 +158,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           >
             <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
-              <span>Admin Portal</span>
+              <span>Admin Login</span>
             </p>
             <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">admin@sams.edu</p>
           </button>
@@ -170,7 +170,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           >
             <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
-              <span>Parent Portal</span>
+              <span>Parent Login</span>
             </p>
             <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">parent@sams.edu</p>
           </button>

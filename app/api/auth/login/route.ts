@@ -20,6 +20,33 @@ const DEMO_USERS: Record<string, { id: string; name: string; email: string; role
     role: 'TEACHER',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
   },
+  'tch-2024-001': {
+    id: 'demo-teacher-id',
+    name: 'Prof. Faizan Ahmad',
+    email: 'teacher@sams.edu',
+    role: 'TEACHER',
+    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
+  },
+  'tch-2024-002': {
+    id: 'demo-teacher-id-2',
+    name: 'Dr. Tayyaba Sana',
+    email: 'tayyaba@sams.edu',
+    role: 'TEACHER',
+    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200',
+  },
+  'tayyaba@sams.edu': {
+    id: 'demo-teacher-id-2',
+    name: 'Dr. Tayyaba Sana',
+    email: 'tayyaba@sams.edu',
+    role: 'TEACHER',
+    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200',
+  },
+  'tch-2024-003': {
+    id: 'demo-teacher-id-3',
+    name: 'Prof. Muhammad Tariq',
+    email: 'tariq@sams.edu',
+    role: 'TEACHER',
+  },
   'student@sams.edu': {
     id: 'demo-student-id',
     name: 'Talha Nasir',
@@ -28,13 +55,6 @@ const DEMO_USERS: Record<string, { id: string; name: string; email: string; role
     avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
   },
   '100001': {
-    id: 'demo-student-id',
-    name: 'Talha Nasir',
-    email: 'student@sams.edu',
-    role: 'STUDENT',
-    avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
-  },
-  'stu-2024-001': {
     id: 'demo-student-id',
     name: 'Talha Nasir',
     email: 'student@sams.edu',
@@ -72,15 +92,11 @@ export async function POST(request: NextRequest) {
 
     let user: any = null;
 
-    // 2. Try fetching User by email OR by Student ID Code
+    // 2. Try fetching User by Email, Student ID Code, or Teacher ID Code
     try {
-      // Check if input matches a Student ID Code (e.g. 100001, STU-2024-001)
+      // Check Student ID Code
       const studentProfile = await prisma.student.findFirst({
-        where: {
-          studentIdCode: {
-            equals: cleanInput,
-          },
-        },
+        where: { studentIdCode: { equals: cleanInput } },
       });
 
       if (studentProfile) {
@@ -89,11 +105,23 @@ export async function POST(request: NextRequest) {
           include: { studentProfile: true, teacherProfile: true },
         });
       } else {
-        // Standard Email Lookup
-        user = await prisma.user.findUnique({
-          where: { email: cleanInput },
-          include: { studentProfile: true, teacherProfile: true },
+        // Check Teacher ID Code (e.g. TCH-2024-001)
+        const teacherProfile = await prisma.teacher.findFirst({
+          where: { teacherIdCode: { equals: cleanInput } },
         });
+
+        if (teacherProfile) {
+          user = await prisma.user.findUnique({
+            where: { id: teacherProfile.userId },
+            include: { studentProfile: true, teacherProfile: true },
+          });
+        } else {
+          // Standard Email Lookup
+          user = await prisma.user.findUnique({
+            where: { email: cleanInput },
+            include: { studentProfile: true, teacherProfile: true },
+          });
+        }
       }
     } catch (dbErr) {
       console.warn('Prisma DB lookup warning, using demo fallback if available:', dbErr);
@@ -128,7 +156,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'Invalid Student ID or password' },
+        { success: false, message: 'Invalid credentials. Check Student ID, Teacher ID, or Password.' },
         { status: 401 }
       );
     }
@@ -145,7 +173,7 @@ export async function POST(request: NextRequest) {
     const isPasswordValid = await verifyPassword(password, user.passwordHash);
     if (!isPasswordValid && !DEMO_USERS[cleanInput]) {
       return NextResponse.json(
-        { success: false, message: 'Invalid Student ID or password' },
+        { success: false, message: 'Invalid credentials. Check Student ID, Teacher ID, or Password.' },
         { status: 401 }
       );
     }
