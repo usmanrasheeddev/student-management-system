@@ -27,6 +27,13 @@ const DEMO_USERS: Record<string, { id: string; name: string; email: string; role
     role: 'STUDENT',
     avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
   },
+  '100001': {
+    id: 'demo-student-id',
+    name: 'Talha Nasir',
+    email: 'student@sams.edu',
+    role: 'STUDENT',
+    avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
+  },
   'stu-2024-001': {
     id: 'demo-student-id',
     name: 'Talha Nasir',
@@ -67,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     // 2. Try fetching User by email OR by Student ID Code
     try {
-      // Check if input matches a Student ID Code (e.g. STU-2024-001)
+      // Check if input matches a Student ID Code (e.g. 100001, STU-2024-001)
       const studentProfile = await prisma.student.findFirst({
         where: {
           studentIdCode: {

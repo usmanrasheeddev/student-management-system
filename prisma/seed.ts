@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Expanding GIFT University SAMS database with 10 Faculty Teachers & 100 Students...');
+  console.log('🌱 Seeding GIFT University SAMS with simple Student IDs (100001 onwards)...');
 
   // Clean existing data
   await prisma.activityLog.deleteMany({});
@@ -82,7 +82,7 @@ async function main() {
     },
   });
 
-  // 4. Create 100 Enrolled Students
+  // 4. Create 100 Enrolled Students with Simple Numeric IDs starting at 100001
   const firstNames = ['Talha', 'Abu', 'Ali', 'Zainab', 'Hamza', 'Fatima', 'Usman', 'Sana', 'Omer', 'Maryam', 'Bilal', 'Hassan', 'Ayesha', 'Saad', 'Hira', 'Zain', 'Amna', 'Mustafa', 'Laiba', 'Shahzaib', 'Mahnoor', 'Ahmed', 'Iqra', 'Danial', 'Nimra', 'Asad', 'Farah', 'Haris', 'Khadija', 'Waqas', 'Anum', 'Taha', 'Rabia', 'Kashif', 'Sidra', 'Fahad', 'Saba', 'Adnan', 'Nida', 'Zohaib', 'Zunaira', 'Kamran', 'Mona', 'Moiz', 'Rimsha', 'Rehan', 'Sundas', 'Junaid', 'Bushra', 'Shoaib', 'Fariha', 'Noman', 'Kinza', 'Basit', 'Bisma'];
   const lastNames = ['Nasir', 'Huraira', 'Raza', 'Bibi', 'Shah', 'Zahra', 'Ali', 'Khan', 'Farooq', 'Tariq', 'Ahmed', 'Mehmood', 'Malik', 'Hussain', 'Zafar', 'Abbas', 'Sheikh', 'Qureshi', 'Iqbal', 'Chaudhry', 'Siddiqui', 'Akram', 'Mirza', 'Riaz', 'Nawaz', 'Ghaffar', 'Butt', 'Dar', 'Gill', 'Bajwa', 'Lodi', 'Bhatti'];
 
@@ -93,7 +93,7 @@ async function main() {
     const ln = lastNames[(i - 1) % lastNames.length];
     const fullName = i === 1 ? 'Talha Nasir' : `${fn} ${ln}`;
     const email = i === 1 ? 'student@sams.edu' : `student${i.toString().padStart(3, '0')}@sams.edu`;
-    const rollCode = `STU-2024-${i.toString().padStart(3, '0')}`;
+    const rollCode = `${100000 + i}`; // 100001, 100002, ...
     const passHash = i === 1 ? studentPasswordHash : defaultPasswordHash;
 
     const createdStudent = await prisma.user.create({
@@ -316,25 +316,15 @@ async function main() {
 
   // 9. Activity Logs
   const logEntries = [
-    { userId: adminUser.id, action: 'SYSTEM_INITIALIZATION', details: 'Database seeded with 10 Faculty Teachers, 100 Students, 6 Courses, and 6 Class Sections.' },
-    { userId: adminUser.id, action: 'USER_REGISTERED', details: 'Registered 100 student profiles and generated roll codes.' },
-    { userId: teachers[0].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSCS-6A Software Engineering.' },
-    { userId: teachers[1].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSSE-6B Database Systems.' },
+    { userId: adminUser.id, action: 'SYSTEM_INITIALIZATION', details: 'Database seeded with simple IDs (100001 onwards), 10 Faculty Teachers, 100 Students.' },
+    { userId: adminUser.id, action: 'USER_REGISTERED', details: 'Registered 100 student profiles starting at 100001.' },
   ];
 
   for (const log of logEntries) {
     await prisma.activityLog.create({ data: log });
   }
 
-  console.log('✅ Expanded Seed Executed Successfully!');
-  console.log('📊 Summary:');
-  console.log('   - 1 Admin User');
-  console.log('   - 10 Faculty Teachers');
-  console.log('   - 100 Enrolled Students');
-  console.log('   - 1 Parent Account');
-  console.log('   - 6 University Courses');
-  console.log('   - 6 Class Sections');
-  console.log('   - 24 Attendance Sessions with 2,400+ Attendance Records');
+  console.log('✅ Seeded successfully with simple Student IDs (100001 onwards)!');
 }
 
 main()
