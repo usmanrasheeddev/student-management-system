@@ -12,7 +12,7 @@ const PUBLIC_PATHS = ['/', '/login', '/api/auth/login', '/api/auth/logout', '/ap
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Static assets & next internal files bypass
+  // Static assets bypass
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/images') ||
@@ -36,49 +36,49 @@ export async function middleware(request: NextRequest) {
 
   const isPublicPath = PUBLIC_PATHS.includes(pathname);
 
-  // IMPORTANT: Allow access to /login even when logged in.
-  // The user might want to switch roles (the login form handles logout+re-login).
-  // Do NOT redirect /login to /dashboard — this was causing the "always student" bug.
+  // Allow /login even when logged in (for role switching)
   if (pathname === '/login') {
     return NextResponse.next();
   }
 
-  // If path is protected and user is not authenticated
+  // Protected path + no auth = redirect to login
   if (!isPublicPath && !decodedUser) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // STRICT ROLE AUTHORIZATION ROUTE PROTECTION
+  // Role-based route protection
   if (decodedUser) {
     const userRole = decodedUser.role;
 
-    // Student cannot access /admin or /teacher routes
     if (userRole === 'STUDENT' && (pathname.startsWith('/admin') || pathname.startsWith('/teacher'))) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
-
-    // Teacher cannot access /admin or /student routes
     if (userRole === 'TEACHER' && (pathname.startsWith('/admin') || pathname.startsWith('/student'))) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
-
-    // Parent cannot access /admin or /teacher routes
     if (userRole === 'PARENT' && (pathname.startsWith('/admin') || pathname.startsWith('/teacher'))) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
   }
 
-  // Attach user context headers for API downstream usage
-  const response = NextResponse.next();
+  // CRITICAL FIX: Forward user info as REQUEST headers so API routes can read them.
+  // Use NextResponse.next({ request: { headers } }) pattern.
   if (decodedUser) {
-    response.headers.set('x-user-id', decodedUser.sub as string);
-    response.headers.set('x-user-role', decodedUser.role as string);
-    response.headers.set('x-user-email', decodedUser.email as string);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-user-id', decodedUser.sub as string);
+    requestHeaders.set('x-user-role', decodedUser.role as string);
+    requestHeaders.set('x-user-email', (decodedUser.email as string) || '');
+
+    return NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
