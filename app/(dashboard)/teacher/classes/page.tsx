@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
+import { teacherService } from '@/services/teacher.service';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -147,12 +148,36 @@ export default function TeacherClassesPage() {
 
   // Save session attendance
   const handleSaveAttendance = async () => {
+    if (!selectedClassId && activeAssignedClasses.length === 0) return;
+    const targetClassId = selectedClassId || activeAssignedClasses[0]?.id;
+
     setIsSaving(true);
-    setTimeout(() => {
+    try {
+      const records = enrolledStudents.map((s: any) => ({
+        studentId: s.id,
+        status: studentAttendanceState[s.id]?.status || 'PRESENT',
+        remarks: studentAttendanceState[s.id]?.remarks || 'Attended session on time',
+      }));
+
+      const res = await teacherService.submitAttendance({
+        classSectionId: targetClassId,
+        date: new Date().toISOString().split('T')[0],
+        topic: `Class Session - ${activeSelectedClass?.name || 'Lecture'}`,
+        records,
+      });
+
       setIsSaving(false);
-      setBannerMsg(`Attendance session saved successfully for ${activeSelectedClass?.name}!`);
-      setTimeout(() => setBannerMsg(null), 3500);
-    }, 600);
+      if (res.success) {
+        setBannerMsg(`Attendance recorded successfully for ${activeSelectedClass?.name || 'class section'}!`);
+      } else {
+        setBannerMsg(`Notice: ${res.message}`);
+      }
+      setTimeout(() => setBannerMsg(null), 4000);
+    } catch (err: any) {
+      setIsSaving(false);
+      setBannerMsg(`Error: ${err.response?.data?.message || err.message || 'Failed to save attendance'}`);
+      setTimeout(() => setBannerMsg(null), 4000);
+    }
   };
 
   return (
