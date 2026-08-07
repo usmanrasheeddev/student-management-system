@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginInput } from '@/validation/auth.schema';
 import { useAuth } from '@/hooks/use-auth';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles } from 'lucide-react';
 
 export function LoginForm({ defaultRole }: { defaultRole?: string }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -27,15 +27,29 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
     },
   });
 
+  // Auto-fill based on URL role parameter
+  useEffect(() => {
+    if (defaultRole) {
+      const roleUpper = defaultRole.toUpperCase();
+      if (roleUpper === 'ADMIN') fillPreset('admin@sams.edu', 'admin123', true);
+      else if (roleUpper === 'TEACHER') fillPreset('teacher@sams.edu', 'teacher123', true);
+      else if (roleUpper === 'STUDENT') fillPreset('student@sams.edu', 'student123', true);
+      else if (roleUpper === 'PARENT') fillPreset('parent@sams.edu', 'password123', true);
+    }
+  }, [defaultRole]);
+
   const onSubmit = async (data: LoginInput) => {
     setAuthError(null);
     await login(data);
   };
 
-  const fillPreset = (email: string, pass: string) => {
+  const fillPreset = async (email: string, pass: string, autoSubmit = false) => {
     setValue('email', email, { shouldValidate: true });
     setValue('password', pass, { shouldValidate: true });
     setAuthError(null);
+    if (autoSubmit) {
+      await login({ email, password: pass, rememberMe: true });
+    }
   };
 
   return (
@@ -44,7 +58,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
         <div className="p-3.5 rounded-xl bg-zinc-900 text-white text-xs flex items-start gap-2.5 shadow-md">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-yellow-400" />
           <div>
-            <p className="font-bold">Authentication Failed</p>
+            <p className="font-bold">Authentication Notice</p>
             <p className="text-[11px] opacity-90">{authError}</p>
           </div>
         </div>
@@ -104,50 +118,49 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
         </Button>
       </form>
 
-      {/* Reference Credentials Hint Chips */}
+      {/* 1-Click Instant Demo Login Chips */}
       <div className="pt-4 border-t border-zinc-100 space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-          Seeded Test Credentials Reference:
-        </p>
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-yellow-500" />
+            1-Click Instant Demo Login:
+          </p>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => fillPreset('admin@sams.edu', 'admin123')}
-            className="p-2 text-left rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-yellow-50 hover:border-yellow-400 transition-all text-xs"
+            onClick={() => fillPreset('admin@sams.edu', 'admin123', true)}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
           >
-            <p className="font-bold text-zinc-900">Admin</p>
-            <p className="text-[10px] text-zinc-500 font-mono">admin@sams.edu</p>
-            <p className="text-[9px] text-zinc-400 font-mono">pass: admin123</p>
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400">Admin Portal</p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">admin@sams.edu</p>
           </button>
 
           <button
             type="button"
-            onClick={() => fillPreset('teacher@sams.edu', 'teacher123')}
-            className="p-2 text-left rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-yellow-50 hover:border-yellow-400 transition-all text-xs"
+            onClick={() => fillPreset('teacher@sams.edu', 'teacher123', true)}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
           >
-            <p className="font-bold text-zinc-900">Teacher</p>
-            <p className="text-[10px] text-zinc-500 font-mono">teacher@sams.edu</p>
-            <p className="text-[9px] text-zinc-400 font-mono">pass: teacher123</p>
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400">Teacher Portal</p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">teacher@sams.edu</p>
           </button>
 
           <button
             type="button"
-            onClick={() => fillPreset('student@sams.edu', 'student123')}
-            className="p-2 text-left rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-yellow-50 hover:border-yellow-400 transition-all text-xs"
+            onClick={() => fillPreset('student@sams.edu', 'student123', true)}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
           >
-            <p className="font-bold text-zinc-900">Student</p>
-            <p className="text-[10px] text-zinc-500 font-mono">student@sams.edu</p>
-            <p className="text-[9px] text-zinc-400 font-mono">pass: student123</p>
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400">Student Portal</p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">student@sams.edu</p>
           </button>
 
           <button
             type="button"
-            onClick={() => fillPreset('parent@sams.edu', 'password123')}
-            className="p-2 text-left rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-yellow-50 hover:border-yellow-400 transition-all text-xs"
+            onClick={() => fillPreset('parent@sams.edu', 'password123', true)}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
           >
-            <p className="font-bold text-zinc-900">Parent</p>
-            <p className="text-[10px] text-zinc-500 font-mono">parent@sams.edu</p>
-            <p className="text-[9px] text-zinc-400 font-mono">pass: password123</p>
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400">Parent Portal</p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">parent@sams.edu</p>
           </button>
         </div>
       </div>
