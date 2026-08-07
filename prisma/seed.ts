@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting comprehensive database seeding for GIFT University SAMS...');
+  console.log('🌱 Expanding GIFT University SAMS database with 10 Faculty Teachers & 100 Students...');
 
   // Clean existing data
   await prisma.activityLog.deleteMany({});
@@ -34,13 +34,18 @@ async function main() {
     },
   });
 
-  // 2. Create 5 Faculty Teachers
+  // 2. Create 10 Faculty Teachers
   const teacherDataList = [
     { name: 'Prof. Faizan Ahmad', email: 'teacher@sams.edu', pass: teacherPasswordHash, code: 'TCH-2024-001', dept: 'Computer Science', desig: 'Associate Professor', phone: '+92 300 1234567' },
     { name: 'Dr. Tayyaba Sana', email: 'tayyaba@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-002', dept: 'Software Engineering', desig: 'Assistant Professor', phone: '+92 300 7654321' },
     { name: 'Prof. Muhammad Tariq', email: 'tariq@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-003', dept: 'Computer Science', desig: 'Professor & HOD', phone: '+92 301 9876543' },
     { name: 'Dr. Ayesha Malik', email: 'ayesha@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-004', dept: 'Information Technology', desig: 'Assistant Professor', phone: '+92 302 4567890' },
     { name: 'Engr. Bilal Hassan', email: 'bilal@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-005', dept: 'Computer Science', desig: 'Lecturer', phone: '+92 303 1122334' },
+    { name: 'Dr. Zeeshan Ali', email: 'zeeshan@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-006', dept: 'Software Engineering', desig: 'Associate Professor', phone: '+92 304 2233445' },
+    { name: 'Prof. Sadia Khan', email: 'sadia@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-007', dept: 'Computer Science', desig: 'Assistant Professor', phone: '+92 305 3344556' },
+    { name: 'Engr. Hamza Farooq', email: 'hamza.teacher@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-008', dept: 'Information Technology', desig: 'Lecturer', phone: '+92 306 4455667' },
+    { name: 'Dr. Nabeel Ahmad', email: 'nabeel@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-009', dept: 'Computer Science', desig: 'Associate Professor', phone: '+92 307 5566778' },
+    { name: 'Prof. Maria Sheikh', email: 'maria@sams.edu', pass: defaultPasswordHash, code: 'TCH-2024-010', dept: 'Software Engineering', desig: 'Assistant Professor', phone: '+92 308 6677889' },
   ];
 
   const teachers = [];
@@ -77,17 +82,17 @@ async function main() {
     },
   });
 
-  // 4. Create 55 Enrolled Students
+  // 4. Create 100 Enrolled Students
   const firstNames = ['Talha', 'Abu', 'Ali', 'Zainab', 'Hamza', 'Fatima', 'Usman', 'Sana', 'Omer', 'Maryam', 'Bilal', 'Hassan', 'Ayesha', 'Saad', 'Hira', 'Zain', 'Amna', 'Mustafa', 'Laiba', 'Shahzaib', 'Mahnoor', 'Ahmed', 'Iqra', 'Danial', 'Nimra', 'Asad', 'Farah', 'Haris', 'Khadija', 'Waqas', 'Anum', 'Taha', 'Rabia', 'Kashif', 'Sidra', 'Fahad', 'Saba', 'Adnan', 'Nida', 'Zohaib', 'Zunaira', 'Kamran', 'Mona', 'Moiz', 'Rimsha', 'Rehan', 'Sundas', 'Junaid', 'Bushra', 'Shoaib', 'Fariha', 'Noman', 'Kinza', 'Basit', 'Bisma'];
   const lastNames = ['Nasir', 'Huraira', 'Raza', 'Bibi', 'Shah', 'Zahra', 'Ali', 'Khan', 'Farooq', 'Tariq', 'Ahmed', 'Mehmood', 'Malik', 'Hussain', 'Zafar', 'Abbas', 'Sheikh', 'Qureshi', 'Iqbal', 'Chaudhry', 'Siddiqui', 'Akram', 'Mirza', 'Riaz', 'Nawaz', 'Ghaffar', 'Butt', 'Dar', 'Gill', 'Bajwa', 'Lodi', 'Bhatti'];
 
   const students = [];
 
-  for (let i = 1; i <= 55; i++) {
+  for (let i = 1; i <= 100; i++) {
     const fn = firstNames[(i - 1) % firstNames.length];
     const ln = lastNames[(i - 1) % lastNames.length];
     const fullName = i === 1 ? 'Talha Nasir' : `${fn} ${ln}`;
-    const email = i === 1 ? 'student@sams.edu' : `student${i.toString().padStart(2, '0')}@sams.edu`;
+    const email = i === 1 ? 'student@sams.edu' : `student${i.toString().padStart(3, '0')}@sams.edu`;
     const rollCode = `STU-2024-${i.toString().padStart(3, '0')}`;
     const passHash = i === 1 ? studentPasswordHash : defaultPasswordHash;
 
@@ -102,7 +107,7 @@ async function main() {
           create: {
             studentIdCode: rollCode,
             department: i % 2 === 0 ? 'Computer Science' : 'Software Engineering',
-            semester: (i % 4) + 5, // Semesters 5, 6, 7, 8
+            semester: (i % 4) + 5,
             phone: `+92 321 ${Math.floor(1000000 + Math.random() * 9000000)}`,
             address: 'Gujranwala, Punjab, Pakistan',
             parentName: `${ln} Mahmood`,
@@ -231,13 +236,13 @@ async function main() {
     data: {
       name: 'BSCS-2B',
       courseId: courseDSA.id,
-      teacherId: teachers[0].teacherProfile!.id,
+      teacherId: teachers[5].teacherProfile!.id,
       academicYear: '2025-2026',
       semester: 2,
     },
   });
 
-  // 7. Enroll All 55 Students across Class Sections
+  // 7. Enroll All 100 Students across Class Sections
   const enrollmentsData: any[] = [];
   students.forEach((s, idx) => {
     const sId = s.studentProfile!.id;
@@ -256,7 +261,7 @@ async function main() {
     data: enrollmentsData,
   });
 
-  // 8. Create Historical Attendance Sessions & Records across multiple classes
+  // 8. Create Historical Attendance Sessions & Records
   const topicsClass1 = [
     'Software Architecture Overview & Domain Modeling',
     'SRS Requirements Analysis & Design Specs',
@@ -311,8 +316,8 @@ async function main() {
 
   // 9. Activity Logs
   const logEntries = [
-    { userId: adminUser.id, action: 'SYSTEM_INITIALIZATION', details: 'System database seeded with 5 Faculty Teachers, 55 Students, 6 Courses, and 6 Class Sections.' },
-    { userId: adminUser.id, action: 'USER_REGISTERED', details: 'Registered 55 new student profiles and generated roll codes.' },
+    { userId: adminUser.id, action: 'SYSTEM_INITIALIZATION', details: 'Database seeded with 10 Faculty Teachers, 100 Students, 6 Courses, and 6 Class Sections.' },
+    { userId: adminUser.id, action: 'USER_REGISTERED', details: 'Registered 100 student profiles and generated roll codes.' },
     { userId: teachers[0].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSCS-6A Software Engineering.' },
     { userId: teachers[1].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSSE-6B Database Systems.' },
   ];
@@ -321,15 +326,15 @@ async function main() {
     await prisma.activityLog.create({ data: log });
   }
 
-  console.log('✅ Full Demo Data Populated Successfully!');
+  console.log('✅ Expanded Seed Executed Successfully!');
   console.log('📊 Summary:');
   console.log('   - 1 Admin User');
-  console.log('   - 5 Faculty Teachers');
-  console.log('   - 55 Enrolled Students');
+  console.log('   - 10 Faculty Teachers');
+  console.log('   - 100 Enrolled Students');
   console.log('   - 1 Parent Account');
   console.log('   - 6 University Courses');
   console.log('   - 6 Class Sections');
-  console.log('   - 24 Attendance Sessions with 1,320+ Attendance Records');
+  console.log('   - 24 Attendance Sessions with 2,400+ Attendance Records');
 }
 
 main()
