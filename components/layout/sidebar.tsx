@@ -19,6 +19,7 @@ import {
   School,
   UserPlus,
   Shield,
+  Lock,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -27,7 +28,7 @@ export function Sidebar() {
   const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
 
-  const isRole = (role: string) => user?.role === role;
+  const role = user?.role;
 
   return (
     <aside
@@ -57,22 +58,22 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Navigation Sections */}
+      {/* Navigation Sections - STRICTLY ROLE-BASED */}
       <div className="flex-1 overflow-y-auto py-2.5 px-2 space-y-3 custom-scrollbar">
-        {/* Core System */}
+        {/* Main Overview Dashboard */}
         <div className="space-y-0.5">
           {!collapsed && (
             <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Main</p>
           )}
-          <SidebarNavLink href="/dashboard" icon={<LayoutDashboard className="w-3.5 h-3.5" />} label="Dashboard" active={pathname === '/dashboard'} collapsed={collapsed} />
+          <SidebarNavLink href="/dashboard" icon={<LayoutDashboard className="w-3.5 h-3.5" />} label="Overview" active={pathname === '/dashboard'} collapsed={collapsed} />
         </div>
 
-        {/* Administrator Modules */}
-        {(isRole('ADMIN') || !user) && (
+        {/* 1. ADMINISTRATOR STRICT NAVIGATION */}
+        {role === 'ADMIN' && (
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
-                Administrator
+              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-blue-600">
+                Admin Control
               </p>
             )}
             <SidebarNavLink href="/admin/teachers" icon={<UserCheck className="w-3.5 h-3.5" />} label="Teacher Accounts" active={pathname === '/admin/teachers'} collapsed={collapsed} />
@@ -85,27 +86,27 @@ export function Sidebar() {
           </div>
         )}
 
-        {/* Teacher Workspace */}
-        {(isRole('TEACHER') || !user) && (
+        {/* 2. TEACHER WORKSPACE STRICT NAVIGATION */}
+        {role === 'TEACHER' && (
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-blue-600">
                 Teacher Workspace
               </p>
             )}
             <SidebarNavLink href="/teacher/classes" icon={<BookOpen className="w-3.5 h-3.5" />} label="Assigned Classes" active={pathname === '/teacher/classes'} collapsed={collapsed} />
             <SidebarNavLink href="/teacher/attendance/mark" icon={<FileCheck className="w-3.5 h-3.5" />} label="Mark Attendance" active={pathname === '/teacher/attendance/mark'} collapsed={collapsed} />
             <SidebarNavLink href="/teacher/attendance/history" icon={<ClipboardList className="w-3.5 h-3.5" />} label="Attendance History" active={pathname === '/teacher/attendance/history'} collapsed={collapsed} />
-            <SidebarNavLink href="/teacher/students/search" icon={<Search className="w-3.5 h-3.5" />} label="Student Search" active={pathname === '/teacher/students/search'} collapsed={collapsed} />
-            <SidebarNavLink href="/teacher/reports" icon={<BarChart3 className="w-3.5 h-3.5" />} label="Reports & Export" active={pathname === '/teacher/reports'} collapsed={collapsed} />
+            <SidebarNavLink href="/teacher/students/search" icon={<Search className="w-3.5 h-3.5" />} label="Student Directory" active={pathname === '/teacher/students/search'} collapsed={collapsed} />
+            <SidebarNavLink href="/teacher/reports" icon={<BarChart3 className="w-3.5 h-3.5" />} label="Reports & PDF" active={pathname === '/teacher/reports'} collapsed={collapsed} />
           </div>
         )}
 
-        {/* Student Portal */}
-        {(isRole('STUDENT') || !user) && (
+        {/* 3. STUDENT PORTAL STRICT NAVIGATION */}
+        {role === 'STUDENT' && (
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-blue-600">
                 Student Portal
               </p>
             )}
@@ -115,15 +116,27 @@ export function Sidebar() {
           </div>
         )}
 
-        {/* Parent Portal */}
-        {(isRole('PARENT') || !user) && (
+        {/* 4. PARENT PORTAL STRICT NAVIGATION */}
+        {role === 'PARENT' && (
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-blue-600">
                 Parent Portal
               </p>
             )}
             <SidebarNavLink href="/parent/attendance" icon={<Users className="w-3.5 h-3.5" />} label="Child Attendance" active={pathname === '/parent/attendance'} collapsed={collapsed} />
+          </div>
+        )}
+
+        {/* Unauthenticated default preview links */}
+        {!role && (
+          <div className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                Portal Access
+              </p>
+            )}
+            <SidebarNavLink href="/login" icon={<Lock className="w-3.5 h-3.5" />} label="Sign In / Portal Login" active={pathname === '/login'} collapsed={collapsed} />
           </div>
         )}
       </div>
@@ -131,8 +144,8 @@ export function Sidebar() {
       {/* Footer Info */}
       {!collapsed && (
         <div className="p-2 m-2 rounded-lg border border-blue-100 bg-blue-50/50 text-[10px]">
-          <p className="font-bold text-blue-900">GIFT SAMS Active</p>
-          <p className="text-[9px] text-blue-600">Verified Authorization</p>
+          <p className="font-bold text-blue-900">{role ? `${role} Role Active` : 'SAMS Portal'}</p>
+          <p className="text-[9px] text-blue-600 font-semibold">Strict Role Security Guard</p>
         </div>
       )}
     </aside>

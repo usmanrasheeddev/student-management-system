@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
 import {
   Menu,
   X,
@@ -22,11 +23,13 @@ import {
   ChevronRight,
   ShieldCheck,
   ArrowRight,
+  Lock,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 
 export default function HomePage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
@@ -34,6 +37,8 @@ export default function HomePage() {
     setIsRoleModalOpen(false);
     router.push(`/login?role=${rolePath}`);
   };
+
+  const userRole = user?.role;
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-zinc-950 font-sans selection:bg-yellow-400 selection:text-black">
@@ -92,7 +97,7 @@ export default function HomePage() {
         isOpen={isRoleModalOpen}
         onClose={() => setIsRoleModalOpen(false)}
         title="Select Role to Login"
-        description="Choose your account role. Valid email & password are required to login."
+        description="Choose your account role for 1-click portal entry."
       >
         <div className="space-y-3 pt-2">
           {/* Admin Option */}
@@ -106,7 +111,7 @@ export default function HomePage() {
               </div>
               <div>
                 <p className="font-bold text-sm">Administrator</p>
-                <p className="text-xs text-zinc-500 group-hover:text-zinc-300">System management & users</p>
+                <p className="text-xs text-zinc-500 group-hover:text-zinc-300">System management & user security</p>
               </div>
             </div>
             <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-yellow-400 transition-colors" />
@@ -178,9 +183,11 @@ export default function HomePage() {
               {/* Menu Header */}
               <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                 <div>
-                  <h2 className="text-base font-extrabold tracking-tight text-white">All Functionalities</h2>
+                  <h2 className="text-base font-extrabold tracking-tight text-white">
+                    {userRole ? `${userRole} Navigation` : 'SAMS System Navigation'}
+                  </h2>
                   <p className="text-[10px] text-yellow-400 uppercase font-bold tracking-wider">
-                    GIFT University SAMS Navigation
+                    GIFT University Gujranwala
                   </p>
                 </div>
                 <button
@@ -191,65 +198,73 @@ export default function HomePage() {
                 </button>
               </div>
 
-              {/* Core & Auth Links */}
+              {/* Core Links */}
               <div className="space-y-1">
                 <MenuLink
                   href="/login"
                   icon={<LogIn className="w-4 h-4 text-yellow-400" />}
-                  label="Sign In / Portal Login"
+                  label="Sign In / Role Selection"
                   onClick={() => setIsMenuOpen(false)}
                 />
                 <MenuLink
                   href="/dashboard"
                   icon={<LayoutDashboard className="w-4 h-4 text-blue-400" />}
-                  label="System Overview Dashboard"
+                  label="Overview Dashboard"
                   onClick={() => setIsMenuOpen(false)}
                 />
               </div>
 
-              {/* Administrator Module */}
-              <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">
-                  Administrator Module (/admin)
-                </p>
-                <MenuLink href="/admin/teachers" icon={<UserCheck className="w-4 h-4" />} label="Teacher Accounts (UR-001)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/students" icon={<GraduationCap className="w-4 h-4" />} label="Student Records (UR-002)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/courses" icon={<BookOpen className="w-4 h-4" />} label="Course Catalog (UR-003)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/classes" icon={<School className="w-4 h-4" />} label="Class Sections (UR-003)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/enrollments" icon={<UserPlus className="w-4 h-4" />} label="Student Enrollments (FR-006)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/users" icon={<Shield className="w-4 h-4" />} label="User Security & Passwords (UR-005)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/admin/reports" icon={<BarChart3 className="w-4 h-4" />} label="University System Reports (UR-004)" onClick={() => setIsMenuOpen(false)} />
-              </div>
+              {/* 1. ADMINISTRATOR ROLE LINKS */}
+              {(userRole === 'ADMIN' || !userRole) && (
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">
+                    Administrator Workspace
+                  </p>
+                  <MenuLink href="/admin/teachers" icon={<UserCheck className="w-4 h-4" />} label="Teacher Accounts" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/students" icon={<GraduationCap className="w-4 h-4" />} label="Student Records" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/courses" icon={<BookOpen className="w-4 h-4" />} label="Course Catalog" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/classes" icon={<School className="w-4 h-4" />} label="Class Sections" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/enrollments" icon={<UserPlus className="w-4 h-4" />} label="Student Enrollments" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/users" icon={<Shield className="w-4 h-4" />} label="User Security" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/admin/reports" icon={<BarChart3 className="w-4 h-4" />} label="System Reports" onClick={() => setIsMenuOpen(false)} />
+                </div>
+              )}
 
-              {/* Teacher Workspace */}
-              <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">
-                  Teacher Workspace (/teacher)
-                </p>
-                <MenuLink href="/teacher/classes" icon={<BookOpen className="w-4 h-4" />} label="My Assigned Classes (UR-008)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/teacher/attendance/mark" icon={<FileCheck className="w-4 h-4" />} label="Mark Daily Attendance (UR-007)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/teacher/attendance/history" icon={<ClipboardList className="w-4 h-4" />} label="Attendance History & Edits (UR-010)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/teacher/students/search" icon={<Search className="w-4 h-4" />} label="Search Students by ID/Name (UR-011)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/teacher/reports" icon={<BarChart3 className="w-4 h-4" />} label="Reports & PDF Export (UR-012)" onClick={() => setIsMenuOpen(false)} />
-              </div>
+              {/* 2. TEACHER WORKSPACE LINKS */}
+              {(userRole === 'TEACHER' || !userRole) && (
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-blue-400">
+                    Teacher Workspace
+                  </p>
+                  <MenuLink href="/teacher/classes" icon={<BookOpen className="w-4 h-4" />} label="My Assigned Classes" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/teacher/attendance/mark" icon={<FileCheck className="w-4 h-4" />} label="Mark Daily Attendance" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/teacher/attendance/history" icon={<ClipboardList className="w-4 h-4" />} label="Attendance History & Edits" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/teacher/students/search" icon={<Search className="w-4 h-4" />} label="Search Student Directory" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/teacher/reports" icon={<BarChart3 className="w-4 h-4" />} label="Reports & PDF Export" onClick={() => setIsMenuOpen(false)} />
+                </div>
+              )}
 
-              {/* Student Portal */}
-              <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">
-                  Student Portal (/student)
-                </p>
-                <MenuLink href="/student/attendance" icon={<GraduationCap className="w-4 h-4" />} label="My Attendance % (UR-014)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/student/history" icon={<ClipboardList className="w-4 h-4" />} label="Attendance History (UR-015)" onClick={() => setIsMenuOpen(false)} />
-                <MenuLink href="/student/profile" icon={<Users className="w-4 h-4" />} label="Profile Management (UR-016)" onClick={() => setIsMenuOpen(false)} />
-              </div>
+              {/* 3. STUDENT PORTAL LINKS */}
+              {(userRole === 'STUDENT' || !userRole) && (
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+                    Student Portal
+                  </p>
+                  <MenuLink href="/student/attendance" icon={<GraduationCap className="w-4 h-4" />} label="My Attendance %" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/student/history" icon={<ClipboardList className="w-4 h-4" />} label="Attendance History Logs" onClick={() => setIsMenuOpen(false)} />
+                  <MenuLink href="/student/profile" icon={<Users className="w-4 h-4" />} label="Profile Management" onClick={() => setIsMenuOpen(false)} />
+                </div>
+              )}
 
-              {/* Parent Portal */}
-              <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">
-                  Parent Portal (/parent)
-                </p>
-                <MenuLink href="/parent/attendance" icon={<Users className="w-4 h-4" />} label="Child Attendance Summary (FR-019)" onClick={() => setIsMenuOpen(false)} />
-              </div>
+              {/* 4. PARENT PORTAL LINKS */}
+              {(userRole === 'PARENT' || !userRole) && (
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-purple-400">
+                    Parent Portal
+                  </p>
+                  <MenuLink href="/parent/attendance" icon={<Users className="w-4 h-4" />} label="Child Attendance Summary" onClick={() => setIsMenuOpen(false)} />
+                </div>
+              )}
             </div>
 
             {/* Menu Footer */}

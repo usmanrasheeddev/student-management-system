@@ -30,7 +30,6 @@ export async function middleware(request: NextRequest) {
       const { payload } = await jwtVerify(token, JWT_SECRET);
       decodedUser = payload;
     } catch (err) {
-      // Invalid or expired token
       decodedUser = null;
     }
   }
@@ -49,7 +48,27 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Attach user context headers for API downstream usage if needed
+  // STRICT ROLE AUTHORIZATION ROUTE PROTECTION
+  if (decodedUser) {
+    const userRole = decodedUser.role;
+
+    // Student cannot access /admin or /teacher routes
+    if (userRole === 'STUDENT' && (pathname.startsWith('/admin') || pathname.startsWith('/teacher'))) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+
+    // Teacher cannot access /admin routes
+    if (userRole === 'TEACHER' && pathname.startsWith('/admin')) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+
+    // Parent cannot access /admin or /teacher routes
+    if (userRole === 'PARENT' && (pathname.startsWith('/admin') || pathname.startsWith('/teacher'))) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+  }
+
+  // Attach user context headers for API downstream usage
   const response = NextResponse.next();
   if (decodedUser) {
     response.headers.set('x-user-id', decodedUser.sub as string);
