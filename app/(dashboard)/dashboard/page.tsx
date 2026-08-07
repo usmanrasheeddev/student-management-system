@@ -1,20 +1,20 @@
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RoleBadge } from '@/components/auth/role-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   ShieldCheck,
-  Database,
-  Layers,
   School,
-  Server,
   CheckCircle2,
   Users,
   BookOpen,
   ArrowRight,
+  UserCheck,
+  GraduationCap,
+  ClipboardList,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -75,17 +75,17 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Visual Stat Cards with Color Accents */}
+      {/* User-Focused Statistics Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4 border-l-4 border-l-blue-600 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+              <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-slate-500 uppercase">Authentication</p>
-              <p className="text-sm font-black text-slate-900">JWT Cookie Guard</p>
-              <p className="text-[10px] text-blue-600 font-bold mt-0.5">Role Verified</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase">Faculty Teachers</p>
+              <p className="text-lg font-black text-slate-900">10 Registered</p>
+              <p className="text-[10px] text-blue-600 font-bold mt-0.5">Active Faculty</p>
             </div>
           </div>
         </Card>
@@ -93,12 +93,12 @@ export default function DashboardPage() {
         <Card className="p-4 border-l-4 border-l-indigo-600 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
-              <Database className="w-5 h-5" />
+              <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-slate-500 uppercase">Database Architecture</p>
-              <p className="text-sm font-black text-slate-900">Prisma SQLite</p>
-              <p className="text-[10px] text-indigo-600 font-bold mt-0.5">9 Schema Tables</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase">Enrolled Students</p>
+              <p className="text-lg font-black text-slate-900">100+ Enrolled</p>
+              <p className="text-[10px] text-indigo-600 font-bold mt-0.5">Active Students</p>
             </div>
           </div>
         </Card>
@@ -106,12 +106,12 @@ export default function DashboardPage() {
         <Card className="p-4 border-l-4 border-l-emerald-600 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
-              <Layers className="w-5 h-5" />
+              <School className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-slate-500 uppercase">Input Validation</p>
-              <p className="text-sm font-black text-slate-900">Zod Schema Guard</p>
-              <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Client & Server</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase">Class Sections</p>
+              <p className="text-lg font-black text-slate-900">6 Sections</p>
+              <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Assigned Sections</p>
             </div>
           </div>
         </Card>
@@ -119,12 +119,12 @@ export default function DashboardPage() {
         <Card className="p-4 border-l-4 border-l-purple-600 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 shrink-0">
-              <Server className="w-5 h-5" />
+              <ClipboardList className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-slate-500 uppercase">Deployment</p>
-              <p className="text-sm font-black text-slate-900">Next.js 15 Ready</p>
-              <p className="text-[10px] text-purple-600 font-bold mt-0.5">Enterprise Build</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase">Attendance Sessions</p>
+              <p className="text-lg font-black text-slate-900">2,400+ Records</p>
+              <p className="text-[10px] text-purple-600 font-bold mt-0.5">Tracked Sessions</p>
             </div>
           </div>
         </Card>
@@ -204,44 +204,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-
-      {/* High Contrast Schema Breakdown */}
-      <Card>
-        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-100 bg-slate-50/50">
-          <div>
-            <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <Database className="w-4 h-4 text-blue-600" />
-              <span>GIFT University Data Schema Overview</span>
-            </CardTitle>
-          </div>
-          <Badge variant="default" className="text-xs font-bold">9 Entities Verified</Badge>
-        </CardHeader>
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <EntityBox name="User" desc="User accounts & role permissions" />
-            <EntityBox name="Teacher" desc="Faculty profiles & designations" />
-            <EntityBox name="Student" desc="Student roll codes & details" />
-            <EntityBox name="Course" desc="University course catalog" />
-            <EntityBox name="ClassSection" desc="Assigned class sections" />
-            <EntityBox name="Enrollment" desc="Student class enrollments" />
-            <EntityBox name="AttendanceSession" desc="Daily class session logs" />
-            <EntityBox name="AttendanceRecord" desc="Present / Absent status" />
-            <EntityBox name="ActivityLog" desc="System security audit logs" />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-function EntityBox({ name, desc }: { name: string; desc: string }) {
-  return (
-    <div className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between shadow-2xs hover:border-blue-300 transition-colors">
-      <div>
-        <p className="font-extrabold text-xs text-slate-900">{name}</p>
-        <p className="text-[11px] text-slate-600 font-medium">{desc}</p>
-      </div>
-      <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 ml-2" />
     </div>
   );
 }
