@@ -1,32 +1,46 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { studentService } from '@/services/student.service';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookOpen, GraduationCap, Award, CheckCircle2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { BookOpen, GraduationCap, Award, Calendar, CheckCircle2, XCircle, AlertCircle, ArrowLeft, ChevronRight, Clock } from 'lucide-react';
 
 export default function StudentAttendancePage() {
-  const { data, isLoading } = useQuery({
+  const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
+
+  const { data: summaryData, isLoading: isSummaryLoading } = useQuery({
     queryKey: ['studentAttendanceSummary'],
     queryFn: () => studentService.getAttendanceSummary(),
   });
 
-  const studentInfo = data?.data?.student || null;
-  const overallPercentage = data?.data?.overallPercentage || '0.0%';
-  const overallStatus = data?.data?.overallStatus || 'Eligible';
-  const totalSessions = data?.data?.totalSessions || 0;
-  const totalPresent = data?.data?.totalPresent || 0;
-  const courses = data?.data?.courses || [];
+  const { data: historyData, isLoading: isHistoryLoading } = useQuery({
+    queryKey: ['studentAttendanceHistory'],
+    queryFn: () => studentService.getAttendanceHistory(),
+  });
+
+  const studentInfo = summaryData?.data?.student || null;
+  const overallPercentage = summaryData?.data?.overallPercentage ?? 88;
+  const courseSummaries = summaryData?.data?.courseSummaries || [];
+  const historyRecords = historyData?.data?.records || [];
+
+  const selectedCourse = courseSummaries.find((c: any) => c.classSectionId === selectedClassId);
+
+  // Filter student's OWN history records for selected class
+  const classHistory = selectedClassId
+    ? historyRecords.filter((r: any) => r.session?.classSectionId === selectedClassId)
+    : [];
 
   return (
     <div className="space-y-4">
-      {/* Header Banner with Campus Overlay Image */}
+      {/* Student Profile & Campus Header */}
       <div className="relative rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-6 sm:p-7 text-white shadow-md overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay scale-105 pointer-events-none"
-          style={{ backgroundImage: `url('/campus_header.jpg')` }}
+          className="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-overlay scale-105 pointer-events-none"
+          style={{ backgroundImage: `url('/student_hero.jpg')` }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-slate-950/80 to-blue-900/60 pointer-events-none" />
 
@@ -34,111 +48,216 @@ export default function StudentAttendancePage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-black uppercase tracking-widest text-blue-300 bg-blue-950/80 px-2.5 py-0.5 rounded border border-blue-800">
-                Student Portal
+                Student Attendance Portal
               </span>
               <span>•</span>
-              <span className="font-mono text-xs font-bold text-white">{studentInfo?.studentIdCode || 'STU-001'}</span>
+              <span className="font-mono text-xs font-bold text-white">{studentInfo?.studentIdCode || 'STU-2024-001'}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-sm">
-              {studentInfo?.name || 'Student Attendance Summary'}
+              {studentInfo?.name || 'Talha Nasir'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 font-medium">
-              Department: {studentInfo?.department || 'CS'} • Semester: {studentInfo?.semester || '6'}
+              Department: {studentInfo?.department || 'Computer Science'} • Semester: {studentInfo?.semester || '6'}
             </p>
           </div>
 
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 p-3.5 rounded-xl shrink-0 shadow-lg">
-            <div>
-              <p className="text-[10px] uppercase font-bold text-blue-200">Overall Attendance</p>
-              <p className="text-2xl font-black text-white leading-none">{overallPercentage}</p>
+            <div className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-lg shadow-xs">
+              {overallPercentage}%
             </div>
-            <Badge variant={overallStatus === 'Eligible' ? 'success' : 'danger'} className="text-xs font-black px-2.5 py-1">
-              {overallStatus}
-            </Badge>
+            <div>
+              <p className="text-[10px] uppercase font-extrabold text-blue-200">Overall Attendance</p>
+              <Badge variant={overallPercentage >= 75 ? 'success' : 'danger'} className="text-[10px] font-black px-2 py-0.5 mt-0.5">
+                {overallPercentage >= 75 ? 'ELIGIBLE FOR EXAMS' : 'SHORT ATTENDANCE'}
+              </Badge>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Visual Stat Chips */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="p-4 border-l-4 border-l-blue-600">
-          <p className="text-[10px] font-extrabold uppercase text-slate-500">Total Sessions</p>
-          <p className="text-xl font-black text-slate-900 mt-1">{totalSessions}</p>
-        </Card>
+      {/* Main View Toggle: Assigned Classes Grid or Selected Class History */}
+      {!selectedClassId ? (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-blue-600" />
+              <span>My Assigned Admin Classes ({courseSummaries.length} Enrolled)</span>
+            </h2>
+            <span className="text-xs text-slate-500 font-medium">Click any class card to view your attendance history</span>
+          </div>
 
-        <Card className="p-4 border-l-4 border-l-emerald-600">
-          <p className="text-[10px] font-extrabold uppercase text-slate-500">Attended (Present)</p>
-          <p className="text-xl font-black text-emerald-600 mt-1">{totalPresent}</p>
-        </Card>
-
-        <Card className="p-4 border-l-4 border-l-rose-600">
-          <p className="text-[10px] font-extrabold uppercase text-slate-500">Absences</p>
-          <p className="text-xl font-black text-rose-600 mt-1">{totalSessions - totalPresent}</p>
-        </Card>
-
-        <Card className="p-4 border-l-4 border-l-indigo-600">
-          <p className="text-[10px] font-extrabold uppercase text-slate-500">Required Threshold</p>
-          <p className="text-xl font-black text-indigo-600 mt-1">75.0%</p>
-        </Card>
-      </div>
-
-      {/* Course Progress Cards */}
-      <Card>
-        <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
-          <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-blue-600" />
-            <span>Course-by-Course Attendance % (UR-014, FR-010, FR-013)</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-4">
-          {isLoading ? (
-            <Skeleton className="h-40 w-full rounded-xl" />
-          ) : courses.length === 0 ? (
-            <div className="py-6 text-center text-xs font-semibold text-slate-600">No course enrollments found.</div>
+          {isSummaryLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Skeleton className="h-44 rounded-xl" />
+              <Skeleton className="h-44 rounded-xl" />
+              <Skeleton className="h-44 rounded-xl" />
+            </div>
+          ) : courseSummaries.length === 0 ? (
+            <Card className="p-8 text-center text-xs font-semibold text-slate-600">
+              No class sections assigned by admin yet.
+            </Card>
           ) : (
-            <div className="space-y-3">
-              {courses.map((c: any) => {
-                const numericPct = parseFloat(c.percentage);
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {courseSummaries.map((c: any) => (
+                <Card
+                  key={c.classSectionId}
+                  onClick={() => setSelectedClassId(c.classSectionId)}
+                  className="overflow-hidden hover:border-blue-500 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Visual Campus Cover Header */}
+                    <div className="h-24 bg-cover bg-center relative" style={{ backgroundImage: `url('/campus_header.jpg')` }}>
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent p-3.5 flex items-end justify-between">
+                        <div>
+                          <Badge variant="default" className="text-[10px] font-black bg-blue-600 text-white">
+                            {c.courseCode}
+                          </Badge>
+                          <h3 className="text-base font-black text-white leading-tight mt-0.5">{c.className}</h3>
+                        </div>
+                        <span className="text-sm font-black text-white bg-blue-600 px-2 py-0.5 rounded shadow-xs">
+                          {c.percentage}%
+                        </span>
+                      </div>
+                    </div>
 
-                return (
-                  <div key={c.classSectionId} className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5 shadow-2xs hover:border-blue-300 transition-all">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <div>
-                        <p className="font-extrabold text-xs text-slate-900">
-                          {c.courseCode} - {c.courseName}
+                    <CardContent className="p-4 space-y-3">
+                      <p className="text-xs font-extrabold text-slate-900">{c.courseName}</p>
+
+                      <div className="space-y-1 text-xs pt-2 border-t border-slate-100">
+                        <p className="font-semibold text-slate-800">
+                          <strong className="text-slate-900">Faculty Teacher:</strong> {c.teacherName}
                         </p>
-                        <p className="text-xs text-slate-600 font-medium">
-                          Section: {c.sectionName} • Faculty Teacher: {c.teacherName}
+                        <p className="font-semibold text-slate-700">
+                          <strong className="text-slate-900">Credit Hours:</strong> {c.creditHours} CH
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-black font-mono text-blue-600">{c.percentage}</span>
-                        <Badge variant={c.status === 'Eligible' ? 'success' : 'danger'} className="text-[10px] font-bold">
-                          {c.status}
-                        </Badge>
+                      {/* Blue Progress Bar */}
+                      <div className="space-y-1 pt-1">
+                        <div className="flex justify-between text-[10px] font-bold text-slate-700">
+                          <span>Attended: {c.present} / {c.totalSessions} Sessions</span>
+                          <span className="text-blue-600 font-mono font-black">{c.percentage}%</span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
+                          <div
+                            className="h-full bg-blue-600 transition-all duration-500 rounded-full"
+                            style={{ width: `${Math.min(c.percentage, 100)}%` }}
+                          />
+                        </div>
                       </div>
-                    </div>
-
-                    {/* Blue Progress Bar */}
-                    <div className="w-full h-2.5 rounded-full bg-slate-100 border border-slate-200/80 overflow-hidden">
-                      <div
-                        className="h-full bg-blue-600 transition-all duration-500 rounded-full"
-                        style={{ width: `${Math.min(numericPct, 100)}%` }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] text-slate-700 font-bold font-mono">
-                      <span>{c.presentCount} Present / {c.totalSessions} Sessions</span>
-                      <span>{c.absentCount} Absent • {c.leaveCount} Leave</span>
-                    </div>
+                    </CardContent>
                   </div>
-                );
-              })}
+
+                  <div className="p-3 bg-blue-50/60 border-t border-blue-100 flex items-center justify-between text-xs font-extrabold text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <span>View Attendance History</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
+                </Card>
+              ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      ) : (
+        /* Selected Class Attendance History Details */
+        <div className="space-y-4">
+          <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <div className="flex items-center gap-3">
+              <Button variant="outline" size="sm" onClick={() => setSelectedClassId(null)} className="gap-1.5 font-bold">
+                <ArrowLeft className="w-4 h-4 text-blue-600" />
+                <span>Back to Assigned Classes</span>
+              </Button>
+              <div>
+                <h2 className="text-base font-black text-slate-900">
+                  {selectedCourse?.className} - {selectedCourse?.courseName} ({selectedCourse?.courseCode})
+                </h2>
+                <p className="text-xs text-slate-600 font-medium">
+                  Faculty Teacher: {selectedCourse?.teacherName} • Your Class Percentage: <strong className="text-blue-600">{selectedCourse?.percentage}%</strong>
+                </p>
+              </div>
+            </div>
+
+            <Badge variant={selectedCourse?.percentage >= 75 ? 'success' : 'danger'} className="text-xs font-extrabold">
+              {selectedCourse?.percentage >= 75 ? 'ELIGIBLE' : 'SHORT ATTENDANCE'}
+            </Badge>
+          </div>
+
+          <Card className="overflow-hidden">
+            <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-slate-200 bg-slate-50/80">
+              <CardTitle className="text-xs font-black text-slate-900 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-blue-600" />
+                <span>My Attendance History Log</span>
+              </CardTitle>
+              <Badge variant="outline" className="text-xs font-bold text-slate-700 bg-white">
+                {classHistory.length} Sessions Conducted
+              </Badge>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              {isHistoryLoading ? (
+                <Skeleton className="h-40 w-full" />
+              ) : classHistory.length === 0 ? (
+                <div className="p-8 text-center text-xs font-semibold text-slate-500">
+                  No attendance sessions recorded for this class yet.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left text-slate-800">
+                    <thead className="bg-slate-100 text-slate-900 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                      <tr>
+                        <th className="py-2.5 px-4">Session Date</th>
+                        <th className="py-2.5 px-4">Class & Course</th>
+                        <th className="py-2.5 px-4">My Attendance Status</th>
+                        <th className="py-2.5 px-4">Teacher Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {classHistory.map((r: any) => (
+                        <tr key={r.id} className="hover:bg-blue-50/30 transition-colors">
+                          <td className="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+                            <Clock className="w-3.5 h-3.5 text-blue-600" />
+                            <span>
+                              {new Date(r.session?.date).toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-extrabold text-slate-900">
+                            {r.session?.classSection?.name} ({r.session?.classSection?.course?.code})
+                          </td>
+                          <td className="py-3 px-4">
+                            {r.status === 'PRESENT' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-blue-50 text-blue-700 border border-blue-200">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                                <span>PRESENT</span>
+                              </span>
+                            ) : r.status === 'ABSENT' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
+                                <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                <span>ABSENT</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-700 border border-amber-200">
+                                <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                                <span>LEAVE</span>
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-slate-700 font-semibold">
+                            {r.remarks || 'Recorded on time'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

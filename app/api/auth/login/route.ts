@@ -27,18 +27,19 @@ const DEMO_USERS: Record<string, { id: string; name: string; email: string; role
     role: 'STUDENT',
     avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
   },
+  'stu-2024-001': {
+    id: 'demo-student-id',
+    name: 'Talha Nasir',
+    email: 'student@sams.edu',
+    role: 'STUDENT',
+    avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200',
+  },
   'parent@sams.edu': {
     id: 'demo-parent-id',
     name: 'Nasir Mahmood (Parent)',
     email: 'parent@sams.edu',
     role: 'PARENT',
     avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200',
-  },
-  'tayyaba@sams.edu': {
-    id: 'demo-tayyaba-id',
-    name: 'Dr. Tayyaba Sana',
-    email: 'tayyaba@sams.edu',
-    role: 'TEACHER',
   },
 };
 
@@ -60,26 +61,40 @@ export async function POST(request: NextRequest) {
     }
 
     const { email, password, rememberMe } = validation.data;
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanInput = email.toLowerCase().trim();
 
     let user: any = null;
 
-    // 2. Try fetching User from Database
+    // 2. Try fetching User by email OR by Student ID Code
     try {
-      user = await prisma.user.findUnique({
-        where: { email: cleanEmail },
-        include: {
-          studentProfile: true,
-          teacherProfile: true,
+      // Check if input matches a Student ID Code (e.g. STU-2024-001)
+      const studentProfile = await prisma.student.findFirst({
+        where: {
+          studentIdCode: {
+            equals: cleanInput,
+          },
         },
       });
+
+      if (studentProfile) {
+        user = await prisma.user.findUnique({
+          where: { id: studentProfile.userId },
+          include: { studentProfile: true, teacherProfile: true },
+        });
+      } else {
+        // Standard Email Lookup
+        user = await prisma.user.findUnique({
+          where: { email: cleanInput },
+          include: { studentProfile: true, teacherProfile: true },
+        });
+      }
     } catch (dbErr) {
       console.warn('Prisma DB lookup warning, using demo fallback if available:', dbErr);
     }
 
     // 3. Fallback to Demo Accounts for Vercel Deployment
-    if (!user && DEMO_USERS[cleanEmail]) {
-      const demoUser = DEMO_USERS[cleanEmail];
+    if (!user && DEMO_USERS[cleanInput]) {
+      const demoUser = DEMO_USERS[cleanInput];
       const token = await createJWTToken({
         userId: demoUser.id,
         email: demoUser.email,
@@ -106,7 +121,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'Invalid email or password' },
+        { success: false, message: 'Invalid Student ID or password' },
         { status: 401 }
       );
     }
@@ -121,9 +136,9 @@ export async function POST(request: NextRequest) {
 
     // 5. Password Verification
     const isPasswordValid = await verifyPassword(password, user.passwordHash);
-    if (!isPasswordValid && !DEMO_USERS[cleanEmail]) {
+    if (!isPasswordValid && !DEMO_USERS[cleanInput]) {
       return NextResponse.json(
-        { success: false, message: 'Invalid email or password' },
+        { success: false, message: 'Invalid Student ID or password' },
         { status: 401 }
       );
     }
@@ -138,7 +153,7 @@ export async function POST(request: NextRequest) {
 
     await setAuthCookie(token, rememberMe);
 
-    // 7. Log Activity (Safely swallow if DB read-only on Vercel)
+    // 7. Log Activity
     try {
       await prisma.activityLog.create({
         data: {
