@@ -7,16 +7,28 @@ import { loginSchema, LoginInput } from '@/validation/auth.schema';
 import { useAuth } from '@/hooks/use-auth';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles, UserCheck, GraduationCap, ShieldCheck, Users } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles, UserCheck, GraduationCap, ShieldCheck, Users, CheckCircle2 } from 'lucide-react';
+
+const FACULTY_MEMBERS = [
+  { idCode: 'TCH-2024-001', name: 'Prof. Faizan Ahmad', email: 'teacher@sams.edu', dept: 'Computer Science', desig: 'Associate Professor', assignedClass: 'BSCS-6A' },
+  { idCode: 'TCH-2024-002', name: 'Dr. Tayyaba Sana', email: 'tayyaba@sams.edu', dept: 'Software Engineering', desig: 'Assistant Professor', assignedClass: 'BSSE-6B' },
+  { idCode: 'TCH-2024-003', name: 'Prof. Muhammad Tariq', email: 'tariq@sams.edu', dept: 'Computer Science', desig: 'Professor & HOD', assignedClass: 'BSAI-8A' },
+  { idCode: 'TCH-2024-004', name: 'Dr. Ayesha Malik', email: 'ayesha@sams.edu', dept: 'Information Technology', desig: 'Assistant Professor', assignedClass: 'BSCS-4C' },
+];
 
 export function LoginForm({ defaultRole }: { defaultRole?: string }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedFaculty, setSelectedFaculty] = useState<typeof FACULTY_MEMBERS[0] | null>(null);
   const { login, isLoggingIn, authError, setAuthError } = useAuth();
+
+  const isTeacherRole = defaultRole?.toUpperCase() === 'TEACHER';
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -27,14 +39,19 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
     },
   });
 
+  const emailValue = watch('email');
+
   // Auto-fill based on URL role parameter
   useEffect(() => {
     if (defaultRole) {
       const roleUpper = defaultRole.toUpperCase();
-      if (roleUpper === 'ADMIN') fillPreset('admin@sams.edu', 'admin123', true);
-      else if (roleUpper === 'TEACHER') fillPreset('TCH-2024-001', 'teacher123', true);
-      else if (roleUpper === 'STUDENT') fillPreset('100001', 'student123', true);
-      else if (roleUpper === 'PARENT') fillPreset('parent@sams.edu', 'password123', true);
+      if (roleUpper === 'ADMIN') fillPreset('admin@sams.edu', 'admin123', false);
+      else if (roleUpper === 'TEACHER') {
+        setSelectedFaculty(FACULTY_MEMBERS[0]);
+        fillPreset('TCH-2024-001', 'teacher123', false);
+      }
+      else if (roleUpper === 'STUDENT') fillPreset('100001', 'student123', false);
+      else if (roleUpper === 'PARENT') fillPreset('parent@sams.edu', 'password123', false);
     }
   }, [defaultRole]);
 
@@ -52,6 +69,13 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
     }
   };
 
+  const handleSelectFacultyMember = (member: typeof FACULTY_MEMBERS[0]) => {
+    setSelectedFaculty(member);
+    setValue('email', member.idCode, { shouldValidate: true });
+    setValue('password', 'teacher123', { shouldValidate: true });
+    setAuthError(null);
+  };
+
   return (
     <div className="w-full space-y-5">
       {authError && (
@@ -60,6 +84,51 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           <div>
             <p className="font-bold">Authentication Notice</p>
             <p className="text-[11px] opacity-90">{authError}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Faculty Instructor Selection Cards (Shown when entering Teacher Login) */}
+      {isTeacherRole && (
+        <div className="space-y-2.5 pb-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-black uppercase tracking-wider text-blue-700 flex items-center gap-1">
+              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+              Select Your Faculty Member Record:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {FACULTY_MEMBERS.map((fm) => {
+              const isSelected = selectedFaculty?.idCode === fm.idCode || emailValue === fm.idCode;
+
+              return (
+                <div
+                  key={fm.idCode}
+                  onClick={() => handleSelectFacultyMember(fm)}
+                  className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between text-left ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50/70 shadow-xs ring-2 ring-blue-600/20'
+                      : 'border-zinc-200 bg-zinc-50 hover:bg-white hover:border-blue-300'
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="font-black text-xs text-zinc-900 leading-tight">{fm.name}</p>
+                      <p className="text-[10px] font-bold text-blue-600">{fm.desig}</p>
+                    </div>
+                    {isSelected && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
+                  </div>
+
+                  <div className="mt-2 pt-1.5 border-t border-zinc-200/80 flex items-center justify-between text-[10px] font-mono">
+                    <span className="font-bold text-zinc-700">ID: {fm.idCode}</span>
+                    <Badge variant="outline" className="text-[9px] font-bold bg-white text-zinc-800">
+                      Class: {fm.assignedClass}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -114,7 +183,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           isLoading={isLoggingIn}
         >
           <LogIn className="w-4 h-4 text-yellow-400" />
-          <span>Verify & Login</span>
+          <span>Verify Credentials & Login</span>
         </Button>
       </form>
 
@@ -123,20 +192,38 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-yellow-500" />
-            1-Click Instant Role Login:
+            1-Click Instant Role Preset:
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => fillPreset('TCH-2024-001', 'teacher123', true)}
+            onClick={() => {
+              setSelectedFaculty(FACULTY_MEMBERS[0]);
+              fillPreset('TCH-2024-001', 'teacher123', true);
+            }}
             className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
           >
             <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
               <UserCheck className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
               <span>Faculty Login</span>
             </p>
-            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">ID: TCH-2024-001</p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">Prof. Faizan (TCH-2024-001)</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedFaculty(FACULTY_MEMBERS[1]);
+              fillPreset('TCH-2024-002', 'teacher123', true);
+            }}
+            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
+          >
+            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
+              <UserCheck className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
+              <span>Faculty (Dr. Tayyaba)</span>
+            </p>
+            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">Dr. Tayyaba (TCH-2024-002)</p>
           </button>
 
           <button
@@ -161,18 +248,6 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
               <span>Admin Login</span>
             </p>
             <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">admin@sams.edu</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fillPreset('parent@sams.edu', 'password123', true)}
-            className="p-2.5 text-left rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-900 hover:text-white transition-all text-xs group"
-          >
-            <p className="font-extrabold text-zinc-900 group-hover:text-yellow-400 flex items-center gap-1">
-              <Users className="w-3.5 h-3.5 text-blue-600 group-hover:text-yellow-400" />
-              <span>Parent Login</span>
-            </p>
-            <p className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">parent@sams.edu</p>
           </button>
         </div>
       </div>
