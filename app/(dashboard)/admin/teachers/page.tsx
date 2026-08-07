@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { createTeacherSchema, CreateTeacherInput } from '@/validation/admin.schema';
 import { adminService } from '@/services/admin.service';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,63 +18,84 @@ export default function AdminTeachersPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingTeacher, setEditingTeacher] = useState<any>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    teacherIdCode: '',
-    department: 'Computer Science',
-    designation: 'Lecturer',
-    phone: '',
-  });
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['adminTeachers'],
     queryFn: () => adminService.getTeachers(),
   });
 
+  const teachers = data?.data?.teachers || [];
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CreateTeacherInput>({
+    resolver: zodResolver(createTeacherSchema),
+    defaultValues: {
+      department: 'Computer Science',
+      designation: 'Lecturer',
+    },
+  });
+
   const createMutation = useMutation({
-    mutationFn: (payload: any) => adminService.createTeacher(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminTeachers'] });
-      setIsModalOpen(false);
-      resetForm();
+    mutationFn: (formData: CreateTeacherInput) => adminService.createTeacher(formData),
+    onSuccess: (res) => {
+      if (res.success) {
+        setIsModalOpen(false);
+        reset();
+        setErrorMsg(null);
+        queryClient.invalidateQueries({ queryKey: ['adminTeachers'] });
+      } else {
+        setErrorMsg(res.message || 'Failed to create teacher');
+      }
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to create teacher');
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteTeacher(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminTeachers'] });
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries({ queryKey: ['adminTeachers'] });
+      } else {
+        alert(res.message || 'Failed to delete teacher');
+      }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || 'Failed to delete teacher');
     },
   });
 
-  const resetForm = () => {
-    setFormData({
+  const handleOpenModal = () => {
+    setErrorMsg(null);
+    const nextNum = (teachers.length + 1).toString().padStart(3, '0');
+    reset({
       name: '',
       email: '',
       password: '',
-      teacherIdCode: '',
+      teacherIdCode: `TCH-2024-${nextNum}`,
       department: 'Computer Science',
       designation: 'Lecturer',
-      phone: '',
     });
-    setEditingTeacher(null);
+    setIsModalOpen(true);
   };
 
-  const teachers = data?.data?.teachers || [];
+  const onSubmit = (formData: CreateTeacherInput) => {
+    setErrorMsg(null);
+    createMutation.mutate(formData);
+  };
+
   const filteredTeachers = teachers.filter(
     (t: any) =>
       t.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.teacherIdCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.department?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    createMutation.mutate(formData);
-  };
 
   return (
     <div className="space-y-4">
@@ -90,10 +114,7 @@ export default function AdminTeachersPage() {
         <Button
           variant="primary"
           size="sm"
-          onClick={() => {
-            resetForm();
-            setIsModalOpen(true);
-          }}
+          onClick={handleOpenModal}
           className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs"
         >
           <Plus className="w-4 h-4" />
@@ -154,7 +175,11 @@ export default function AdminTeachersPage() {
                           variant="ghost"
                           size="sm"
                           className="text-slate-600 hover:text-rose-600 p-1 h-7"
-                          onClick={() => deleteMutation.mutate(t.id)}
+                          onClick={() => {
+                            if (confirm(`Delete teacher record for ${t.user?.name}?`)) {
+                              deleteMutation.mutate(t.id);
+                            }
+                          }}
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -175,39 +200,41 @@ export default function AdminTeachersPage() {
         title="Add New Faculty Teacher"
         description="Enter teacher profile details to create an active account."
       >
-        <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+        {errorMsg && (
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold mb-3">
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 pt-2">
           <Input
             label="Full Name"
             placeholder="e.g. Dr. Ali Raza"
-            required
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            error={errors.name?.message}
+            {...register('name')}
           />
 
           <Input
             label="Email Address"
             type="email"
             placeholder="e.g. ali@gift.edu.pk"
-            required
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            error={errors.email?.message}
+            {...register('email')}
           />
 
           <Input
-            label="Password"
+            label="Password (min 6 characters)"
             type="password"
             placeholder="••••••••"
-            required
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            error={errors.password?.message}
+            {...register('password')}
           />
 
           <Input
             label="Teacher ID Code"
-            placeholder="e.g. TCH-2025-010"
-            required
-            value={formData.teacherIdCode}
-            onChange={(e) => setFormData({ ...formData, teacherIdCode: e.target.value })}
+            placeholder="e.g. TCH-2024-011"
+            error={errors.teacherIdCode?.message}
+            {...register('teacherIdCode')}
           />
 
           <div className="grid grid-cols-2 gap-3">
@@ -216,14 +243,16 @@ export default function AdminTeachersPage() {
                 Department
               </label>
               <select
-                value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                {...register('department')}
               >
                 <option value="Computer Science">Computer Science</option>
                 <option value="Software Engineering">Software Engineering</option>
                 <option value="Information Technology">Information Technology</option>
               </select>
+              {errors.department?.message && (
+                <p className="text-[11px] text-rose-600 font-semibold">{errors.department.message}</p>
+              )}
             </div>
 
             <div>
@@ -231,15 +260,17 @@ export default function AdminTeachersPage() {
                 Designation
               </label>
               <select
-                value={formData.designation}
-                onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                {...register('designation')}
               >
                 <option value="Lecturer">Lecturer</option>
                 <option value="Assistant Professor">Assistant Professor</option>
                 <option value="Associate Professor">Associate Professor</option>
                 <option value="Professor & HOD">Professor & HOD</option>
               </select>
+              {errors.designation?.message && (
+                <p className="text-[11px] text-rose-600 font-semibold">{errors.designation.message}</p>
+              )}
             </div>
           </div>
 
@@ -247,7 +278,13 @@ export default function AdminTeachersPage() {
             <Button variant="outline" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit" isLoading={createMutation.isPending}>
+            <Button
+              variant="primary"
+              size="sm"
+              type="submit"
+              isLoading={createMutation.isPending}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold"
+            >
               Create Teacher
             </Button>
           </div>

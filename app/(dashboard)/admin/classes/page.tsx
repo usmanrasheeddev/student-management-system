@@ -62,8 +62,15 @@ export default function ClassesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteClass(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminClasses'] });
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries({ queryKey: ['adminClasses'] });
+      } else {
+        alert(res.message || 'Failed to delete class section');
+      }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || 'Failed to delete class section');
     },
   });
 

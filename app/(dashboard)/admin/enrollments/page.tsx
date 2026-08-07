@@ -61,8 +61,15 @@ export default function EnrollmentsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteEnrollment(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminEnrollments'] });
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries({ queryKey: ['adminEnrollments'] });
+      } else {
+        alert(res.message || 'Failed to remove enrollment');
+      }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || 'Failed to remove enrollment');
     },
   });
 

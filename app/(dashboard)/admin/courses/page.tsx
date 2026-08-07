@@ -52,8 +52,15 @@ export default function CoursesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteCourse(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminCourses'] });
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries({ queryKey: ['adminCourses'] });
+      } else {
+        alert(res.message || 'Failed to delete course');
+      }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || 'Failed to delete course');
     },
   });
 

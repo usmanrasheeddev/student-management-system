@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { createStudentSchema, CreateStudentInput } from '@/validation/admin.schema';
 import { adminService } from '@/services/admin.service';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,65 +18,84 @@ export default function AdminStudentsPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    studentIdCode: '',
-    department: 'Computer Science',
-    semester: 6,
-    phone: '',
-    parentName: '',
-    parentPhone: '',
-  });
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['adminStudents'],
     queryFn: () => adminService.getStudents(),
   });
 
+  const students = data?.data?.students || [];
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors },
+  } = useForm<CreateStudentInput>({
+    resolver: zodResolver(createStudentSchema),
+    defaultValues: {
+      department: 'Computer Science',
+      semester: 6,
+    },
+  });
+
   const createMutation = useMutation({
-    mutationFn: (payload: any) => adminService.createStudent(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminStudents'] });
-      setIsModalOpen(false);
-      resetForm();
+    mutationFn: (formData: CreateStudentInput) => adminService.createStudent(formData),
+    onSuccess: (res) => {
+      if (res.success) {
+        setIsModalOpen(false);
+        reset();
+        setErrorMsg(null);
+        queryClient.invalidateQueries({ queryKey: ['adminStudents'] });
+      } else {
+        setErrorMsg(res.message || 'Failed to create student');
+      }
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to create student');
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteStudent(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminStudents'] });
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries({ queryKey: ['adminStudents'] });
+      } else {
+        alert(res.message || 'Failed to delete student');
+      }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || 'Failed to delete student');
     },
   });
 
-  const resetForm = () => {
-    setFormData({
+  const handleOpenModal = () => {
+    setErrorMsg(null);
+    reset({
       name: '',
       email: '',
       password: '',
-      studentIdCode: '',
+      studentIdCode: `${100001 + students.length}`,
       department: 'Computer Science',
       semester: 6,
-      phone: '',
-      parentName: '',
-      parentPhone: '',
     });
+    setIsModalOpen(true);
   };
 
-  const students = data?.data?.students || [];
+  const onSubmit = (formData: CreateStudentInput) => {
+    setErrorMsg(null);
+    createMutation.mutate(formData);
+  };
+
   const filteredStudents = students.filter(
     (s: any) =>
       s.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.studentIdCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.department?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    createMutation.mutate(formData);
-  };
 
   return (
     <div className="space-y-4">
@@ -92,10 +114,7 @@ export default function AdminStudentsPage() {
         <Button
           variant="primary"
           size="sm"
-          onClick={() => {
-            resetForm();
-            setIsModalOpen(true);
-          }}
+          onClick={handleOpenModal}
           className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs"
         >
           <Plus className="w-4 h-4" />
@@ -157,7 +176,11 @@ export default function AdminStudentsPage() {
                           variant="ghost"
                           size="sm"
                           className="text-slate-600 hover:text-rose-600 p-1 h-7"
-                          onClick={() => deleteMutation.mutate(s.id)}
+                          onClick={() => {
+                            if (confirm(`Delete student record for ${s.user?.name}?`)) {
+                              deleteMutation.mutate(s.id);
+                            }
+                          }}
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -178,39 +201,41 @@ export default function AdminStudentsPage() {
         title="Register New Student"
         description="Fill out student registration details for GIFT University."
       >
-        <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+        {errorMsg && (
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold mb-3">
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 pt-2">
           <Input
             label="Full Name"
             placeholder="e.g. Talha Nasir"
-            required
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            error={errors.name?.message}
+            {...register('name')}
           />
 
           <Input
             label="Email Address"
             type="email"
             placeholder="e.g. student@gift.edu.pk"
-            required
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            error={errors.email?.message}
+            {...register('email')}
           />
 
           <Input
-            label="Password"
+            label="Password (min 6 characters)"
             type="password"
             placeholder="••••••••"
-            required
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            error={errors.password?.message}
+            {...register('password')}
           />
 
           <Input
             label="Roll Code"
-            placeholder="e.g. STU-2025-056"
-            required
-            value={formData.studentIdCode}
-            onChange={(e) => setFormData({ ...formData, studentIdCode: e.target.value })}
+            placeholder="e.g. 100101"
+            error={errors.studentIdCode?.message}
+            {...register('studentIdCode')}
           />
 
           <div className="grid grid-cols-2 gap-3">
@@ -219,22 +244,23 @@ export default function AdminStudentsPage() {
                 Department
               </label>
               <select
-                value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                {...register('department')}
               >
                 <option value="Computer Science">Computer Science</option>
                 <option value="Software Engineering">Software Engineering</option>
+                <option value="Information Technology">Information Technology</option>
               </select>
+              {errors.department?.message && (
+                <p className="text-[11px] text-rose-600 font-semibold">{errors.department.message}</p>
+              )}
             </div>
 
             <Input
-              label="Semester"
+              label="Semester (1-12)"
               type="number"
-              min={1}
-              max={8}
-              value={formData.semester}
-              onChange={(e) => setFormData({ ...formData, semester: parseInt(e.target.value) || 1 })}
+              error={errors.semester?.message}
+              {...register('semester')}
             />
           </div>
 
@@ -242,7 +268,13 @@ export default function AdminStudentsPage() {
             <Button variant="outline" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit" isLoading={createMutation.isPending}>
+            <Button
+              variant="primary"
+              size="sm"
+              type="submit"
+              isLoading={createMutation.isPending}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold"
+            >
               Register Student
             </Button>
           </div>
