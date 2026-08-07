@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { LoginForm } from '@/components/auth/login-form';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, UserCheck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +12,8 @@ export const dynamic = 'force-dynamic';
 function LoginContent() {
   const searchParams = useSearchParams();
   const roleParam = searchParams.get('role') || searchParams.get('from')?.split('/')[1]?.toUpperCase() || '';
+
+  const isTeacher = roleParam.toUpperCase() === 'TEACHER';
 
   const roleLabels: { [key: string]: string } = {
     ADMIN: 'Administrator',
@@ -23,7 +25,7 @@ function LoginContent() {
   const selectedRoleLabel = roleLabels[roleParam.toUpperCase()] || 'GIFT University Portal';
 
   return (
-    <div className="relative w-full max-w-md space-y-5 animate-fadeIn">
+    <div className={`relative w-full ${isTeacher ? 'max-w-3xl' : 'max-w-md'} space-y-5 transition-all duration-300 animate-fadeIn`}>
       {/* Back Link */}
       <div className="flex items-center justify-between">
         <Link
@@ -33,30 +35,33 @@ function LoginContent() {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>GIFT University Home</span>
         </Link>
-        <span className="text-[11px] font-bold text-black bg-yellow-400 px-2.5 py-1 rounded-full border border-yellow-500 shadow-sm">
-          {selectedRoleLabel}
+        <span className="text-[11px] font-bold text-black bg-yellow-400 px-3 py-1 rounded-full border border-yellow-500 shadow-xs flex items-center gap-1">
+          {isTeacher && <UserCheck className="w-3.5 h-3.5 text-black" />}
+          <span>{selectedRoleLabel}</span>
         </span>
       </div>
 
-      {/* Clean Black and White Login Card */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
+      {/* Login Card */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-md">
         <div className="text-center space-y-1.5 mb-6">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-zinc-900 text-yellow-400 font-black text-lg mb-1 shadow-md">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-zinc-900 text-yellow-400 font-black text-xl mb-1 shadow-md">
             G
           </div>
-          <h1 className="text-xl font-extrabold text-zinc-900 tracking-tight">
-            Sign In as {selectedRoleLabel}
+          <h1 className="text-2xl font-black text-zinc-900 tracking-tight">
+            {isTeacher ? 'Select Your Faculty ID Profile & Login' : `Sign In as ${selectedRoleLabel}`}
           </h1>
-          <p className="text-xs text-zinc-500">
-            Enter correct account credentials to access your portal.
+          <p className="text-xs font-medium text-zinc-600">
+            {isTeacher
+              ? 'Select your official GIFT Faculty ID record below, enter credentials, and access your assigned teacher workspace.'
+              : 'Enter correct account credentials to access your portal.'}
           </p>
         </div>
 
         <LoginForm defaultRole={roleParam} />
       </div>
 
-      <p className="text-center text-[11px] text-zinc-400">
-        Official University Authentication • Secure Session Cookies
+      <p className="text-center text-[11px] text-zinc-500 font-medium">
+        GIFT University Gujranwala • SAMS System • Official Authentication
       </p>
     </div>
   );

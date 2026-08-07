@@ -8,13 +8,15 @@ import { useAuth } from '@/hooks/use-auth';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles, UserCheck, GraduationCap, ShieldCheck, Users, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles, UserCheck, GraduationCap, ShieldCheck, Users, CheckCircle2, School } from 'lucide-react';
 
 const FACULTY_MEMBERS = [
-  { idCode: 'TCH-2024-001', name: 'Prof. Faizan Ahmad', email: 'teacher@sams.edu', dept: 'Computer Science', desig: 'Associate Professor', assignedClass: 'BSCS-6A' },
-  { idCode: 'TCH-2024-002', name: 'Dr. Tayyaba Sana', email: 'tayyaba@sams.edu', dept: 'Software Engineering', desig: 'Assistant Professor', assignedClass: 'BSSE-6B' },
-  { idCode: 'TCH-2024-003', name: 'Prof. Muhammad Tariq', email: 'tariq@sams.edu', dept: 'Computer Science', desig: 'Professor & HOD', assignedClass: 'BSAI-8A' },
-  { idCode: 'TCH-2024-004', name: 'Dr. Ayesha Malik', email: 'ayesha@sams.edu', dept: 'Information Technology', desig: 'Assistant Professor', assignedClass: 'BSCS-4C' },
+  { idCode: 'TCH-2024-001', name: 'Prof. Faizan Ahmad', email: 'teacher@sams.edu', dept: 'Computer Science', desig: 'Associate Professor', assignedClass: 'BSCS-6A (Software Eng)' },
+  { idCode: 'TCH-2024-002', name: 'Dr. Tayyaba Sana', email: 'tayyaba@sams.edu', dept: 'Software Engineering', desig: 'Assistant Professor', assignedClass: 'BSSE-6B (Database Arch)' },
+  { idCode: 'TCH-2024-003', name: 'Prof. Muhammad Tariq', email: 'tariq@sams.edu', dept: 'Computer Science', desig: 'Professor & HOD', assignedClass: 'BSAI-8A (Artificial Intell)' },
+  { idCode: 'TCH-2024-004', name: 'Dr. Ayesha Malik', email: 'ayesha@sams.edu', dept: 'Information Technology', desig: 'Assistant Professor', assignedClass: 'BSCS-4C (Web Dev)' },
+  { idCode: 'TCH-2024-005', name: 'Engr. Bilal Hassan', email: 'bilal@sams.edu', dept: 'Computer Science', desig: 'Lecturer', assignedClass: 'BSSE-4A (Design Patterns)' },
+  { idCode: 'TCH-2024-006', name: 'Dr. Zeeshan Ali', email: 'zeeshan@sams.edu', dept: 'Software Engineering', desig: 'Associate Professor', assignedClass: 'BSCS-2B (Data Structures)' },
 ];
 
 export function LoginForm({ defaultRole }: { defaultRole?: string }) {
@@ -90,15 +92,18 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
 
       {/* Faculty Instructor Selection Cards (Shown when entering Teacher Login) */}
       {isTeacherRole && (
-        <div className="space-y-2.5 pb-2">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-black uppercase tracking-wider text-blue-700 flex items-center gap-1">
-              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-              Select Your Faculty Member Record:
+        <div className="space-y-3 pb-2 bg-blue-50/50 p-4 rounded-2xl border border-blue-200">
+          <div className="flex items-center justify-between border-b border-blue-200 pb-2">
+            <p className="text-xs font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+              <School className="w-4 h-4 text-blue-600" />
+              1. Click Your Faculty Profile Card:
             </p>
+            <span className="text-[11px] text-blue-700 font-extrabold">
+              {selectedFaculty ? `Selected: ${selectedFaculty.name}` : 'Click any card'}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             {FACULTY_MEMBERS.map((fm) => {
               const isSelected = selectedFaculty?.idCode === fm.idCode || emailValue === fm.idCode;
 
@@ -108,23 +113,21 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
                   onClick={() => handleSelectFacultyMember(fm)}
                   className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between text-left ${
                     isSelected
-                      ? 'border-blue-600 bg-blue-50/70 shadow-xs ring-2 ring-blue-600/20'
-                      : 'border-zinc-200 bg-zinc-50 hover:bg-white hover:border-blue-300'
+                      ? 'border-blue-600 bg-white shadow-md ring-2 ring-blue-600/30'
+                      : 'border-zinc-200 bg-white hover:border-blue-300 hover:shadow-xs'
                   }`}
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-1">
                     <div>
                       <p className="font-black text-xs text-zinc-900 leading-tight">{fm.name}</p>
-                      <p className="text-[10px] font-bold text-blue-600">{fm.desig}</p>
+                      <p className="text-[10px] font-bold text-blue-600 mt-0.5">{fm.desig}</p>
                     </div>
                     {isSelected && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
                   </div>
 
-                  <div className="mt-2 pt-1.5 border-t border-zinc-200/80 flex items-center justify-between text-[10px] font-mono">
-                    <span className="font-bold text-zinc-700">ID: {fm.idCode}</span>
-                    <Badge variant="outline" className="text-[9px] font-bold bg-white text-zinc-800">
-                      Class: {fm.assignedClass}
-                    </Badge>
+                  <div className="mt-2 pt-2 border-t border-zinc-100 flex items-center justify-between text-[10px] font-mono">
+                    <span className="font-bold text-zinc-800 bg-blue-50 px-1.5 py-0.5 rounded">ID: {fm.idCode}</span>
+                    <span className="font-bold text-slate-600">{fm.assignedClass.split(' ')[0]}</span>
                   </div>
                 </div>
               );
@@ -134,6 +137,18 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {isTeacherRole && selectedFaculty && (
+          <div className="p-3 rounded-xl bg-blue-900 text-white text-xs font-semibold flex items-center justify-between shadow-xs">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-blue-300">Selected Instructor Credentials</p>
+              <p className="font-black text-sm text-white">{selectedFaculty.name} ({selectedFaculty.idCode})</p>
+            </div>
+            <Badge variant="default" className="bg-yellow-400 text-black font-black text-[10px]">
+              VERIFY BELOW
+            </Badge>
+          </div>
+        )}
+
         <Input
           label="Student ID, Teacher ID, or Email Address (Required)"
           type="text"
@@ -183,7 +198,7 @@ export function LoginForm({ defaultRole }: { defaultRole?: string }) {
           isLoading={isLoggingIn}
         >
           <LogIn className="w-4 h-4 text-yellow-400" />
-          <span>Verify Credentials & Login</span>
+          <span>Verify Credentials & Enter Faculty Dashboard</span>
         </Button>
       </form>
 
