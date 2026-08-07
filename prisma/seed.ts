@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting full database seeding for GIFT University SAMS...');
+  console.log('🌱 Starting comprehensive database seeding for GIFT University SAMS...');
 
   // Clean existing data
   await prisma.activityLog.deleteMany({});
@@ -77,7 +77,7 @@ async function main() {
     },
   });
 
-  // 4. Create 55 Students
+  // 4. Create 55 Enrolled Students
   const firstNames = ['Talha', 'Abu', 'Ali', 'Zainab', 'Hamza', 'Fatima', 'Usman', 'Sana', 'Omer', 'Maryam', 'Bilal', 'Hassan', 'Ayesha', 'Saad', 'Hira', 'Zain', 'Amna', 'Mustafa', 'Laiba', 'Shahzaib', 'Mahnoor', 'Ahmed', 'Iqra', 'Danial', 'Nimra', 'Asad', 'Farah', 'Haris', 'Khadija', 'Waqas', 'Anum', 'Taha', 'Rabia', 'Kashif', 'Sidra', 'Fahad', 'Saba', 'Adnan', 'Nida', 'Zohaib', 'Zunaira', 'Kamran', 'Mona', 'Moiz', 'Rimsha', 'Rehan', 'Sundas', 'Junaid', 'Bushra', 'Shoaib', 'Fariha', 'Noman', 'Kinza', 'Basit', 'Bisma'];
   const lastNames = ['Nasir', 'Huraira', 'Raza', 'Bibi', 'Shah', 'Zahra', 'Ali', 'Khan', 'Farooq', 'Tariq', 'Ahmed', 'Mehmood', 'Malik', 'Hussain', 'Zafar', 'Abbas', 'Sheikh', 'Qureshi', 'Iqbal', 'Chaudhry', 'Siddiqui', 'Akram', 'Mirza', 'Riaz', 'Nawaz', 'Ghaffar', 'Butt', 'Dar', 'Gill', 'Bajwa', 'Lodi', 'Bhatti'];
 
@@ -115,7 +115,7 @@ async function main() {
     students.push(createdStudent);
   }
 
-  // 5. Create Courses
+  // 5. Create 6 University Courses
   const courseCS = await prisma.course.create({
     data: {
       code: 'CS-301',
@@ -156,7 +156,27 @@ async function main() {
     },
   });
 
-  // 6. Create Class Sections
+  const coursePatterns = await prisma.course.create({
+    data: {
+      code: 'SE-302',
+      name: 'Software Design Patterns & Architecture',
+      description: 'Design patterns, microservices, clean code, and refactoring techniques.',
+      creditHours: 3,
+      department: 'Software Engineering',
+    },
+  });
+
+  const courseDSA = await prisma.course.create({
+    data: {
+      code: 'CS-201',
+      name: 'Data Structures & Algorithms',
+      description: 'Trees, graphs, dynamic programming, sorting algorithms, and complexity analysis.',
+      creditHours: 4,
+      department: 'Computer Science',
+    },
+  });
+
+  // 6. Create 6 Class Sections
   const class1 = await prisma.classSection.create({
     data: {
       name: 'BSCS-6A',
@@ -197,17 +217,38 @@ async function main() {
     },
   });
 
+  const class5 = await prisma.classSection.create({
+    data: {
+      name: 'BSSE-4A',
+      courseId: coursePatterns.id,
+      teacherId: teachers[4].teacherProfile!.id,
+      academicYear: '2025-2026',
+      semester: 4,
+    },
+  });
+
+  const class6 = await prisma.classSection.create({
+    data: {
+      name: 'BSCS-2B',
+      courseId: courseDSA.id,
+      teacherId: teachers[0].teacherProfile!.id,
+      academicYear: '2025-2026',
+      semester: 2,
+    },
+  });
+
   // 7. Enroll All 55 Students across Class Sections
   const enrollmentsData: any[] = [];
   students.forEach((s, idx) => {
     const sId = s.studentProfile!.id;
-    // Enroll in class 1
     enrollmentsData.push({ studentId: sId, classSectionId: class1.id });
-    // Enroll in class 2 or 3
+    enrollmentsData.push({ studentId: sId, classSectionId: class4.id });
     if (idx % 2 === 0) {
       enrollmentsData.push({ studentId: sId, classSectionId: class2.id });
+      enrollmentsData.push({ studentId: sId, classSectionId: class5.id });
     } else {
       enrollmentsData.push({ studentId: sId, classSectionId: class3.id });
+      enrollmentsData.push({ studentId: sId, classSectionId: class6.id });
     }
   });
 
@@ -215,9 +256,9 @@ async function main() {
     data: enrollmentsData,
   });
 
-  // 8. Create Historical Attendance Sessions & Records
-  const topics = [
-    'Introduction & Course Orientation',
+  // 8. Create Historical Attendance Sessions & Records across multiple classes
+  const topicsClass1 = [
+    'Software Architecture Overview & Domain Modeling',
     'SRS Requirements Analysis & Design Specs',
     'Database Schema Normalization & Indexing',
     'JWT Authentication & Edge Security Guard',
@@ -225,64 +266,70 @@ async function main() {
     'RESTful APIs & Next.js App Router Architecture',
   ];
 
-  for (let d = 0; d < topics.length; d++) {
-    const sessionDate = new Date();
-    sessionDate.setDate(sessionDate.getDate() - (topics.length - d) * 2);
+  const allClasses = [class1, class2, class3, class4];
 
-    const session = await prisma.attendanceSession.create({
-      data: {
-        classSectionId: class1.id,
-        date: sessionDate,
-        topic: topics[d],
-        createdById: teachers[0].id,
-      },
-    });
+  for (let c = 0; c < allClasses.length; c++) {
+    const currentClass = allClasses[c];
+    for (let d = 0; d < topicsClass1.length; d++) {
+      const sessionDate = new Date();
+      sessionDate.setDate(sessionDate.getDate() - (topicsClass1.length - d) * 2 - c);
 
-    const recordsData = students.map((s, idx) => {
-      // 90% Present, 7% Absent, 3% Leave
-      let status: AttendanceStatus = AttendanceStatus.PRESENT;
-      let remarks = 'Attended session on time';
-      const rand = (idx + d * 7) % 10;
-      if (rand === 8) {
-        status = AttendanceStatus.ABSENT;
-        remarks = 'Absent without notice';
-      } else if (rand === 9) {
-        status = AttendanceStatus.LEAVE;
-        remarks = 'Leave request submitted';
-      }
+      const session = await prisma.attendanceSession.create({
+        data: {
+          classSectionId: currentClass.id,
+          date: sessionDate,
+          topic: `${topicsClass1[d]} (${currentClass.name})`,
+          createdById: teachers[c % teachers.length].id,
+        },
+      });
 
-      return {
-        attendanceSessionId: session.id,
-        studentId: s.studentProfile!.id,
-        status,
-        remarks,
-      };
-    });
+      const recordsData = students.map((s, idx) => {
+        let status: AttendanceStatus = AttendanceStatus.PRESENT;
+        let remarks = 'Attended session on time';
+        const rand = (idx + d * 7 + c * 3) % 10;
+        if (rand === 8) {
+          status = AttendanceStatus.ABSENT;
+          remarks = 'Absent without notice';
+        } else if (rand === 9) {
+          status = AttendanceStatus.LEAVE;
+          remarks = 'Medical leave request approved';
+        }
 
-    await prisma.attendanceRecord.createMany({
-      data: recordsData,
-    });
+        return {
+          attendanceSessionId: session.id,
+          studentId: s.studentProfile!.id,
+          status,
+          remarks,
+        };
+      });
+
+      await prisma.attendanceRecord.createMany({
+        data: recordsData,
+      });
+    }
   }
 
-  // 9. Initial Activity Logs
-  await prisma.activityLog.create({
-    data: {
-      userId: adminUser.id,
-      action: 'SYSTEM_INITIALIZATION',
-      details: 'Populated 5 Faculty Teachers, 55 Students, 4 Class Sections, and full attendance records.',
-    },
-  });
+  // 9. Activity Logs
+  const logEntries = [
+    { userId: adminUser.id, action: 'SYSTEM_INITIALIZATION', details: 'System database seeded with 5 Faculty Teachers, 55 Students, 6 Courses, and 6 Class Sections.' },
+    { userId: adminUser.id, action: 'USER_REGISTERED', details: 'Registered 55 new student profiles and generated roll codes.' },
+    { userId: teachers[0].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSCS-6A Software Engineering.' },
+    { userId: teachers[1].id, action: 'ATTENDANCE_MARKED', details: 'Marked daily attendance session for BSSE-6B Database Systems.' },
+  ];
 
-  console.log('✅ Database populated successfully with 5 Faculty Teachers & 55 Students!');
-  console.log('🔑 Key Access Credentials:');
-  console.log('   - Admin: admin@sams.edu / admin123');
-  console.log('   - Teacher 1: teacher@sams.edu / teacher123');
-  console.log('   - Teacher 2: tayyaba@sams.edu / password123');
-  console.log('   - Teacher 3: tariq@sams.edu / password123');
-  console.log('   - Teacher 4: ayesha@sams.edu / password123');
-  console.log('   - Teacher 5: bilal@sams.edu / password123');
-  console.log('   - Student 1: student@sams.edu / student123');
-  console.log('   - Student 2..55: student02@sams.edu to student55@sams.edu / password123');
+  for (const log of logEntries) {
+    await prisma.activityLog.create({ data: log });
+  }
+
+  console.log('✅ Full Demo Data Populated Successfully!');
+  console.log('📊 Summary:');
+  console.log('   - 1 Admin User');
+  console.log('   - 5 Faculty Teachers');
+  console.log('   - 55 Enrolled Students');
+  console.log('   - 1 Parent Account');
+  console.log('   - 6 University Courses');
+  console.log('   - 6 Class Sections');
+  console.log('   - 24 Attendance Sessions with 1,320+ Attendance Records');
 }
 
 main()
