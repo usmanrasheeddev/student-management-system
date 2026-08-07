@@ -6,6 +6,22 @@ import { LoginInput } from '@/validation/auth.schema';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+// Map role to the correct dashboard path
+function getRoleDashboardPath(role: string): string {
+  switch (role) {
+    case 'ADMIN':
+      return '/dashboard';
+    case 'TEACHER':
+      return '/dashboard';
+    case 'STUDENT':
+      return '/dashboard';
+    case 'PARENT':
+      return '/dashboard';
+    default:
+      return '/dashboard';
+  }
+}
+
 export function useAuth() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -21,10 +37,19 @@ export function useAuth() {
   const loginMutation = useMutation({
     mutationFn: (data: LoginInput) => authService.login(data),
     onSuccess: (res) => {
-      if (res.success) {
+      if (res.success && res.data?.user) {
         setAuthError(null);
+        // Immediately set the fresh user data in the query cache
+        // This prevents stale data from a previous login session
+        queryClient.setQueryData(['currentUser'], res);
+        // Also invalidate to trigger a background refetch
         queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-        router.push('/dashboard');
+
+        const role = res.data.user.role;
+        const targetPath = getRoleDashboardPath(role);
+
+        // Use replace instead of push so back button doesn't go to login
+        router.replace(targetPath);
         router.refresh();
       } else {
         setAuthError(res.message || 'Login failed');
@@ -39,8 +64,11 @@ export function useAuth() {
   const logoutMutation = useMutation({
     mutationFn: () => authService.logout(),
     onSuccess: () => {
+      // Clear ALL cached user data immediately
       queryClient.setQueryData(['currentUser'], null);
-      router.push('/login');
+      queryClient.removeQueries({ queryKey: ['currentUser'] });
+      queryClient.clear();
+      router.replace('/');
       router.refresh();
     },
   });

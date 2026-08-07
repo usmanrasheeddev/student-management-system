@@ -36,9 +36,11 @@ export async function middleware(request: NextRequest) {
 
   const isPublicPath = PUBLIC_PATHS.includes(pathname);
 
-  // If user is logged in and trying to access /login, redirect to /dashboard
-  if (pathname === '/login' && decodedUser) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  // IMPORTANT: Allow access to /login even when logged in.
+  // The user might want to switch roles (the login form handles logout+re-login).
+  // Do NOT redirect /login to /dashboard — this was causing the "always student" bug.
+  if (pathname === '/login') {
+    return NextResponse.next();
   }
 
   // If path is protected and user is not authenticated
@@ -57,8 +59,8 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
-    // Teacher cannot access /admin routes
-    if (userRole === 'TEACHER' && pathname.startsWith('/admin')) {
+    // Teacher cannot access /admin or /student routes
+    if (userRole === 'TEACHER' && (pathname.startsWith('/admin') || pathname.startsWith('/student'))) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
