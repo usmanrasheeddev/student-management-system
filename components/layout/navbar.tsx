@@ -3,23 +3,35 @@
 import { useAuth } from '@/hooks/use-auth';
 import { RoleBadge } from '@/components/auth/role-badge';
 import { ProfileMenu } from '@/components/layout/profile-menu';
-import { Search, Bell, School } from 'lucide-react';
+import { useSidebarContext } from './sidebar-context';
+import { Search, Bell, School, Menu } from 'lucide-react';
 import Link from 'next/link';
 
 export function Navbar() {
   const { user } = useAuth();
+  const { toggleMobileOpen } = useSidebarContext();
 
   return (
-    <header className="sticky top-0 z-20 flex h-12 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md shadow-xs">
-      {/* Search Bar & Breadcrumb */}
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-20 flex h-12 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-3 sm:px-4 backdrop-blur-md shadow-xs">
+      {/* Left: Mobile Menu Toggle & Search Bar / Breadcrumb */}
+      <div className="flex items-center gap-2.5">
+        {/* Hamburger Toggle Button for Mobile Screens */}
+        <button
+          onClick={toggleMobileOpen}
+          className="md:hidden p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors"
+          title="Toggle Navigation Menu"
+          aria-label="Toggle Mobile Navigation"
+        >
+          <Menu className="w-4 h-4 text-slate-800" />
+        </button>
+
         <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
           <Link href="/" className="hover:text-blue-600 transition-colors">GIFT University</Link>
           <span>/</span>
           <span className="text-slate-900 font-bold">Portal</span>
         </div>
 
-        <div className="relative hidden sm:block w-56 lg:w-64">
+        <div className="relative hidden sm:block w-48 lg:w-64">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
             type="text"
@@ -30,7 +42,7 @@ export function Navbar() {
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2 sm:gap-2.5">
         {user && <RoleBadge role={user.role} />}
 
         <div className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-extrabold uppercase">
